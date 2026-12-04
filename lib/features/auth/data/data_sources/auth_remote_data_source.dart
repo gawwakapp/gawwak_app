@@ -1,0 +1,66 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+abstract class AuthRemoteDataSource {
+  Session? get currentUserSession;
+  Future<AuthResponse> signUpWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  });
+  Future<AuthResponse> loginWithEmail({
+    required String email,
+    required String password,
+  });
+  Future<void> signOut();
+    Future<void> sendPasswordResetEmail(String email);
+  Future<void> updatePassword(String newPassword);
+}
+
+
+class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
+  final SupabaseClient supabaseClient;
+  AuthRemoteDataSourceImpl(this.supabaseClient);
+
+  @override
+  Session? get currentUserSession => supabaseClient.auth.currentSession;
+
+  @override
+  Future<AuthResponse> signUpWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    return await supabaseClient.auth.signUp(
+      email: email,
+      password: password,
+      data: {'display_name': displayName}, // حفظ الاسم في user_metadata
+    );
+  }
+
+  @override
+  Future<AuthResponse> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    return await supabaseClient.auth.signInWithPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  @override
+  Future<void> signOut() async {
+    await supabaseClient.auth.signOut();
+
+  }
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'gawwak://reset-password',
+    );
+  }
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    await supabaseClient.auth.updateUser(UserAttributes(password: newPassword));
+  }
+}

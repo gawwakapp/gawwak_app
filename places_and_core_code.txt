@@ -1,0 +1,1514 @@
+﻿=== FILE: D:\gawwak_app\lib\core\constants\app_colors.dart ===
+import 'package:flutter/material.dart';
+
+class AppColors {
+  AppColors._();
+
+  // Brand Colors (Ø§Ù„Ø£Ø³Ø§Ø³ÙŠØ©)
+  static const Color primary = Color(0xFF0E9F6E);
+  static const Color primaryLight = Color(0xFF12B981);
+  static const Color primaryDark = Color(0xFF0A7A55);
+
+  // Accent Colors (Ø§Ù„Ø­ÙŠÙˆÙŠØ© ÙˆØ§Ù„Ø¨Ù‡Ø¬Ø©)
+  static const Color accentAmber = Color(0xFFFB8500);
+  static const Color accentLime = Color(0xFFD6ED17);
+  static const Color accentCoral = Color(0xFFFF6B6B);
+
+  // Canvas & Backgrounds (Ø§Ù„Ø®Ù„ÙÙŠØ§Øª Ø§Ù„Ù…Ø±ÙŠØ­Ø©)
+  static const Color canvas = Color(0xFFF5F6F5);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceVariant = Color(0xFFF0F2F1);
+
+  // Neutral & Text Colors (Ø§Ù„Ù†ØµÙˆØµ)
+  static const Color textPrimary = Color(0xFF0E1B15);
+  static const Color textSecondary = Color(0xFF66706B);
+  static const Color textTertiary = Color(0xFF98A29B);
+  static const Color borderSubtle = Color(0xFFE6E9E7);
+
+  // Semantic Colors (Ø­Ø§Ù„Ø© Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª ÙˆÙ…Ø¤Ø´Ø± Ø§Ù„Ø«Ù‚Ø©)
+  static const Color success = Color(0xFF2D8A3E);
+  static const Color warning = Color(0xFFE5A100);
+  static const Color danger = Color(0xFFE5484D);
+  static const Color dangerBg = Color(0xFFFEF3F2);
+  static const Color dangerLine = Color(0xFFF3B4AF);
+}
+
+=== FILE: D:\gawwak_app\lib\core\constants\app_strings.dart ===
+
+=== FILE: D:\gawwak_app\lib\core\constants\app_typography.dart ===
+
+=== FILE: D:\gawwak_app\lib\core\constants\supabase_tables.dart ===
+/// Ø£Ø³Ù…Ø§Ø¡ Ø§Ù„Ø¬Ø¯Ø§ÙˆÙ„ ÙˆØ§Ù„Ù€ Views ÙÙŠ Supabase ÙÙŠ Ù…ÙƒØ§Ù† ÙˆØ§Ø­Ø¯ØŒ
+/// Ø¹Ø´Ø§Ù† Ù„Ùˆ Ø§Ù„Ø§Ø³Ù… Ø§ØªØºÙŠØ± Ù†ØºÙŠÙ‘Ø±Ù‡ Ù‡Ù†Ø§ Ø¨Ø³ ÙˆÙ…Ø´ Ù†Ù„Ù Ø¹Ù„Ù‰ Ø§Ù„ÙƒÙˆØ¯ ÙƒÙ„Ù‡.
+class SupabaseTables {
+  SupabaseTables._();
+
+  static const String venues = 'venues';
+  static const String venuePhotos = 'venue_photos';
+  static const String reviews = 'reviews';
+  static const String venueSuggestions = 'venue_suggestions';
+  static const String users = 'users';
+
+  /// Ø§Ù„Ù€ View Ø¨ØªØ§Ø¹ Ù…ØªÙˆØ³Ø·Ø§Øª Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª.
+  /// Ù„Ùˆ Ø§Ù„Ø§Ø³Ù… ÙÙŠ Ø§Ù„Ø¯Ø§ØªØ§Ø¨ÙŠØ² Ù…Ø®ØªÙ„ÙØŒ ØºÙŠÙ‘Ø±Ù‡ Ù‡Ù†Ø§ ÙˆØ¨Ø³.
+  static const String scoresView = 'makan_scores_view';
+}
+
+=== FILE: D:\gawwak_app\lib\core\errors\auth_error_handler.dart ===
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class AuthErrorHandler {
+  AuthErrorHandler._();
+
+  static String getFriendlyErrorMessage(Object error) {
+    var message = error.toString().toLowerCase();
+    if (error is AuthException) {
+      message = error.message.toLowerCase();
+    }
+
+    if (message.contains('invalid login credentials') ||
+        message.contains('invalid credentials') ||
+        message.contains('user not found') ||
+        message.contains('email or password')) {
+      return 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø£Ùˆ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ ØºÙ„Ø·ØŒ ØªØ£ÙƒØ¯ ÙˆØ¬Ø±Ø¨ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('already registered') ||
+        message.contains('already exists') ||
+        message.contains('user already exists') ||
+        message.contains('email already registered')) {
+      return 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø¯Ù‡ Ù…Ø³Ø¬Ù„ Ø¹Ù†Ø¯Ù†Ø§ Ù‚Ø¨Ù„ ÙƒØ¯Ù‡ØŒ Ø¬Ø±Ø¨ ØªØ¯Ø®Ù„ Ø¨ÙŠÙ‡';
+    }
+    if (message.contains('email not confirmed') ||
+        message.contains('email confirmation')) {
+      return 'Ø£ÙƒØ¯ Ø¨Ø±ÙŠØ¯Ùƒ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ Ù…Ù† Ø§Ù„Ø±Ø³Ø§Ù„Ø© Ø§Ù„Ù„ÙŠ ÙˆØµÙ„ØªÙƒ ÙˆØ¬Ø±Ø¨ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('network') ||
+        message.contains('socketexception') ||
+        message.contains('failed host lookup') ||
+        message.contains('connection timed out') ||
+        message.contains('timeout')) {
+      return 'ØªØ£ÙƒØ¯ Ù…Ù† Ø§ØªØµØ§Ù„Ùƒ Ø¨Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª ÙˆØ­Ø§ÙˆÙ„ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('rate limit') ||
+        message.contains('too many requests')) {
+      return 'Ù…Ø­Ø§ÙˆÙ„Ø§Øª ÙƒØªÙŠØ±! Ø§Ø³ØªÙ†Ù‰ Ø¯Ù‚ÙŠÙ‚Ø© ÙˆØ¬Ø±Ø¨ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('too short') ||
+        message.contains('at least') ||
+        message.contains('minimum password length') ||
+        message.contains('weak password')) {
+      return 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù‚ØµÙŠØ±Ø© Ø¬Ø¯Ø§Ù‹ (Ù…Ø­ØªØ§Ø¬Ø© 8 Ø®Ø§Ù†Ø§Øª)';
+    }
+
+    return 'Ø­Ø¯Ø« Ø®Ø·Ø£ØŒ ÙŠØ±Ø¬Ù‰ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø© Ù…Ø±Ø© Ø£Ø®Ø±Ù‰';
+  }
+}
+
+
+=== FILE: D:\gawwak_app\lib\core\errors\exceptions.dart ===
+
+=== FILE: D:\gawwak_app\lib\core\errors\failures.dart ===
+
+=== FILE: D:\gawwak_app\lib\core\network\supabase_client.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Ø¹Ù…ÙŠÙ„ Supabase Ø§Ù„ÙˆØ§Ø­Ø¯ Ø§Ù„Ù„ÙŠ ÙƒÙ„ Ø§Ù„ÙÙŠØªØ´Ø±Ø² Ø¨ØªÙ‚Ø±Ø£ Ù…Ù†Ù‡.
+/// Ù…ÙƒØ§Ù†Ù‡ Ù‡Ù†Ø§ ÙÙŠ core Ø¹Ø´Ø§Ù† Ø£ÙŠ ÙÙŠØªØ´Ø± ÙŠØ³ØªØ®Ø¯Ù…Ù‡ Ù…Ù† ØºÙŠØ± Ù…Ø§ ÙŠØ¹ØªÙ…Ø¯ Ø¹Ù„Ù‰ ÙÙŠØªØ´Ø± ØªØ§Ù†ÙŠ.
+final supabaseClientProvider = Provider<SupabaseClient>((ref) {
+  return Supabase.instance.client;
+});
+
+=== FILE: D:\gawwak_app\lib\core\router\app_router.dart ===
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gawwak_app/features/auth/presentation/screens/home_screen.dart';
+import 'package:gawwak_app/features/auth/presentation/screens/reset_password_screen.dart';
+import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../features/auth/presentation/screens/sign_up_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:gawwak_app/features/places/presentation/screens/venues_screen.dart';
+class AppRoutes {
+  AppRoutes._();
+  static const signIn = '/sign-in';
+  static const signUp = '/sign-up';
+  static const home = '/home';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Ø¨ÙŠØ®Ù„ÙŠ Ø§Ù„Ù€ router ÙŠØ¹ÙŠØ¯ Ø§Ù„ÙØ­Øµ ÙƒÙ„ Ù…Ø§ Ø­Ø§Ù„Ø© ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ ØªØªØºÙŠØ±
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authNotifierProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+  final sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    debugPrint('AUTH EVENT: ${data.event}');
+    if (data.event == AuthChangeEvent.passwordRecovery) {
+      ref.read(passwordRecoveryProvider.notifier).state = true;
+      refresh.value++;
+    }
+  });
+  ref.onDispose(sub.cancel);
+
+  return GoRouter(
+    initialLocation: AppRoutes.signIn,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      if (ref.read(passwordRecoveryProvider)) {
+        return state.matchedLocation == AppRoutes.resetPassword
+            ? null
+            : AppRoutes.resetPassword;
+      }
+      final auth = ref.read(authNotifierProvider);
+
+      // Ø£ÙˆÙ„ ÙØªØ­Ø© Ù„Ù„ØªØ·Ø¨ÙŠÙ‚ ÙˆÙ„Ø³Ù‡ Ø¨Ù†ÙØ­Øµ Ø§Ù„Ù€ session: Ù…ØªØ­Ø±ÙƒØ´
+      if (auth.isLoading && !auth.hasValue) return null;
+
+      final loggedIn = auth.value != null;
+      final location = state.matchedLocation;
+      final inAuthPages =
+          location == AppRoutes.signIn ||
+          location == AppRoutes.signUp ||
+          location == AppRoutes.forgotPassword;
+
+      if (!loggedIn && !inAuthPages) return AppRoutes.signIn;
+      if (loggedIn && inAuthPages) return AppRoutes.home;
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => const ResetPasswordScreen(),
+      ),
+     GoRoute(
+  path: AppRoutes.home,
+  builder: (context, state) => const VenuesScreen(),
+),
+    ],
+  );
+});
+
+
+=== FILE: D:\gawwak_app\lib\core\theme\app_theme.dart ===
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../constants/app_colors.dart';
+
+class AppTheme {
+  AppTheme._();
+
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: AppColors.canvas,
+      primaryColor: AppColors.primary,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        primary: AppColors.primary,
+        secondary: AppColors.accentAmber,
+        surface: AppColors.surface,
+      ),
+      // Ø¥Ø¹Ø¯Ø§Ø¯ Ø§Ù„Ø®Ø· Ø§Ù„Ø¹Ø±Ø¨ÙŠ Ø§Ù„Ù…Ø±ÙƒØ²ÙŠ
+      textTheme: GoogleFonts.cairoTextTheme().apply(
+        bodyColor: AppColors.textPrimary,
+        displayColor: AppColors.textPrimary,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.canvas,
+        elevation: 0,
+        centerTitle: true,
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        titleTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+
+      cardTheme: CardThemeData(
+        color: AppColors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.borderSubtle, width: 1),
+        ),
+      ),
+    );
+  }
+}
+
+=== FILE: D:\gawwak_app\lib\core\utils\helpers.dart ===
+
+=== FILE: D:\gawwak_app\lib\core\utils\validators.dart ===
+class AppValidators {
+  AppValidators._();
+
+  // ÙØ­Øµ Ø§Ù„Ø§Ø³Ù…
+  static String? validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ø³Ù…Ùƒ Ø¨Ø§Ù„ÙƒØ§Ù…Ù„';
+    }
+    if (value.trim().length < 2) {
+      return 'Ø§Ù„Ø§Ø³Ù… ÙŠØ¬Ø¨ Ø£Ù† ÙŠÙƒÙˆÙ† 2 Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„';
+    }
+    return null;
+  }
+
+  // ÙØ­Øµ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ
+  static String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ';
+    }
+    // Regex Ù‚ÙŠØ§Ø³ÙŠ Ù„ÙØ­Øµ ØµÙŠØºØ© Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø§Ù„ØµØ­ÙŠØ­Ø©
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+    );
+    if (!emailRegex.hasMatch(value.trim())) {
+      return 'ØµÙŠØºØ© Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ ØºÙŠØ± ØµØ­ÙŠØ­Ø©';
+    }
+    return null;
+  }
+
+  // 1. ÙØ­Øµ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø¹Ù†Ø¯ "Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙŠØ¯" (Strict)
+  static String? validateSignUpPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+    }
+    if (value.length < 8) {
+      return 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù„Ø§Ø²Ù… ØªÙƒÙˆÙ† 8 Ø®Ø§Ù†Ø§Øª Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„';
+    }
+    if (!RegExp(r'^(?=.*[a-zA-Z])(?=.*[0-9]).+$').hasMatch(value)) {
+      return 'ÙŠØ¬Ø¨ Ø£Ù† ØªØ­ØªÙˆÙŠ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø¹Ù„Ù‰ Ø­Ø±ÙˆÙ ÙˆØ£Ø±Ù‚Ø§Ù…';
+    }
+    return null;
+  }
+
+  // 2. ÙØ­Øµ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø¹Ù†Ø¯ "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„" (Simple)
+  static String? validateLoginPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+    }
+    // ÙÙŠ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù…ÙŠÙ‡Ù…Ù†Ø§Ø´ Ø§Ù„ÙÙˆØ±Ù…Ø§ØªØŒ Ø¨Ù†Ø³ÙŠØ¨ Ø§Ù„Ø³ÙŠØ±ÙØ± Ù‡Ùˆ Ø§Ù„Ù„ÙŠ ÙŠÙ‚Ø±Ø±
+    return null;
+  }
+}
+
+
+=== FILE: D:\gawwak_app\lib\core\widgets\custom_button.dart ===
+import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
+
+class CustomButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final bool isLoading;
+  final Color? backgroundColor;
+  final Color textColor;
+  final bool isOutlined;
+
+  const CustomButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.isLoading = false,
+    this.backgroundColor,
+    this.textColor = Colors.white,
+    this.isOutlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = isLoading || onPressed == null;
+    final radius = BorderRadius.circular(17);
+
+    final content = isLoading
+        ? SizedBox(
+            height: 22,
+            width: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: isOutlined ? AppColors.primary : Colors.white,
+            ),
+          )
+        : Text(
+            text,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: isOutlined ? AppColors.primary : textColor,
+            ),
+          );
+
+    if (isOutlined) {
+      return SizedBox(
+        width: double.infinity,
+        height: 56,
+        child: OutlinedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            side: const BorderSide(color: AppColors.primary, width: 1.5),
+            shape: RoundedRectangleBorder(borderRadius: radius),
+          ),
+          child: content,
+        ),
+      );
+    }
+
+    final solid = backgroundColor;
+
+    return Opacity(
+      opacity: disabled && !isLoading ? 0.5 : 1,
+      child: Container(
+        width: double.infinity,
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          color: solid,
+          gradient: solid == null
+              ? const LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [AppColors.primaryLight, AppColors.primaryDark],
+                )
+              : null,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.30),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: isLoading ? null : onPressed,
+            child: Center(child: content),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+=== FILE: D:\gawwak_app\lib\core\widgets\custom_text_field.dart ===
+import 'package:flutter/material.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+import '../constants/app_colors.dart';
+
+class CustomTextField extends StatefulWidget {
+  final String label;
+  final String hintText;
+  final TextEditingController controller;
+  final bool isPassword;
+  final TextInputType keyboardType;
+  final String? Function(String?)? validator;
+  final Widget? prefixIcon;
+
+  const CustomTextField({
+    super.key,
+    required this.label,
+    required this.hintText,
+    required this.controller,
+    this.isPassword = false,
+    this.keyboardType = TextInputType.text,
+    this.validator,
+    this.prefixIcon,
+  });
+
+  @override
+  State<CustomTextField> createState() => _CustomTextFieldState();
+}
+
+class _CustomTextFieldState extends State<CustomTextField> {
+  bool _obscureText = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(15);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: widget.controller,
+          obscureText: widget.isPassword ? _obscureText : false,
+          obscuringCharacter: 'â– ',
+          keyboardType: widget.keyboardType,
+          validator: widget.validator,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            hintStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textTertiary,
+            ),
+            filled: true,
+            fillColor: WidgetStateColor.resolveWith((states) {
+              if (states.contains(WidgetState.error)) {
+                return AppColors.dangerBg;
+              }
+              if (states.contains(WidgetState.focused)) {
+                return AppColors.surface;
+              }
+              return AppColors.surfaceVariant;
+            }),
+            prefixIcon: widget.prefixIcon,
+            prefixIconColor: WidgetStateColor.resolveWith((states) {
+              if (states.contains(WidgetState.error)) {
+                return AppColors.danger;
+              }
+              return states.contains(WidgetState.focused)
+                  ? AppColors.primary
+                  : AppColors.textTertiary;
+            }),
+            suffixIconColor: WidgetStateColor.resolveWith(
+              (states) => states.contains(WidgetState.focused)
+                  ? AppColors.primary
+                  : AppColors.textTertiary,
+            ),
+            suffixIcon: widget.isPassword
+                ? IconButton(
+                    icon: PhosphorIcon(
+                      _obscureText
+                          ? PhosphorIconsRegular.eyeSlash
+                          : PhosphorIconsRegular.eye,
+                    ),
+                    onPressed: () =>
+                        setState(() => _obscureText = !_obscureText),
+                  )
+                : null,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 17,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: AppColors.dangerLine,
+                width: 1.5,
+              ),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: AppColors.danger,
+                width: 1.5,
+              ),
+            ),
+            errorStyle: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.danger,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+=== FILE: D:\gawwak_app\lib\core\widgets\loading_indicator.dart ===
+
+=== FILE: D:\gawwak_app\lib\features\places\data\data_sources\venues_remote_data_source.dart ===
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../../core/constants/supabase_tables.dart';
+
+/// ÙƒÙ„ Ø§Ù„ÙƒÙ„Ø§Ù… Ù…Ø¹ Supabase Ø¨ØªØ§Ø¹ Ø§Ù„Ø£Ù…Ø§ÙƒÙ† Ø¨ÙŠØªÙƒØªØ¨ Ù‡Ù†Ø§ ÙˆØ¨Ø³.
+abstract class VenuesRemoteDataSource {
+  Future<List<Map<String, dynamic>>> fetchVenues({
+    String? type,
+    String? search,
+  });
+
+  Future<Map<String, dynamic>?> fetchVenueById(String id);
+
+  /// ØµÙÙˆÙ Ø§Ù„Ù€ View Ù…ÙØªØ§Ø­Ø© Ø¨Ù€ venue_id Ø¹Ø´Ø§Ù† Ø§Ù„Ø¯Ù…Ø¬ ÙŠØ¨Ù‚Ù‰ Ø³Ø±ÙŠØ¹.
+  Future<Map<String, Map<String, dynamic>>> fetchScores();
+}
+
+class VenuesRemoteDataSourceImpl implements VenuesRemoteDataSource {
+  final SupabaseClient supabaseClient;
+
+  VenuesRemoteDataSourceImpl(this.supabaseClient);
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchVenues({
+    String? type,
+    String? search,
+  }) async {
+    // Ø¨Ù†Ø¬ÙŠØ¨ Ø§Ù„Ø£Ù…Ø§ÙƒÙ† Ø§Ù„Ù†Ø´Ø·Ø© Ø¨Ø³ØŒ Ø§Ù„Ù€ pending ÙˆØ§Ù„Ù€ rejected Ù…Ø´ Ø¨ØªØ¸Ù‡Ø± Ù„Ù„ØªØ·Ø¨ÙŠÙ‚.
+    var query = supabaseClient
+        .from(SupabaseTables.venues)
+        .select()
+        .eq('status', 'active');
+
+    if (type != null && type.isNotEmpty) {
+      query = query.eq('venue_type', type);
+    }
+
+    // Ø§Ù„Ø¨Ø­Ø« Ø¨Ø§Ù„Ø§Ø³Ù… Ø£Ùˆ Ø§Ù„Ø¹Ù†ÙˆØ§Ù†. Ø¨Ù†Ø´ÙŠÙ„ Ø§Ù„ÙØ§ØµÙ„Ø© Ø¹Ø´Ø§Ù† Ù…ØªÙƒØ³Ø±Ø´ ÙÙ„ØªØ± Ø§Ù„Ù€ or.
+    final term = (search ?? '').trim().replaceAll(',', ' ');
+    if (term.isNotEmpty) {
+      query = query.or('name.ilike.%$term%,address.ilike.%$term%');
+    }
+
+    final rows = await query.order('name', ascending: true);
+    return rows;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> fetchVenueById(String id) async {
+    // limit(1) Ø¨Ø¯Ù„ maybeSingleØŒ Ø¹Ø´Ø§Ù† Ø§Ù„Ù†ÙˆØ¹ ÙŠØ¨Ù‚Ù‰ ÙˆØ§Ø¶Ø­ ÙÙŠ ÙƒÙ„ Ø¥ØµØ¯Ø§Ø±Ø§Øª supabase_flutter.
+    final rows = await supabaseClient
+        .from(SupabaseTables.venues)
+        .select()
+        .eq('id', id)
+        .limit(1);
+
+    if (rows.isEmpty) return null;
+    return rows.first;
+  }
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> fetchScores() async {
+    final rows = await supabaseClient
+        .from(SupabaseTables.scoresView)
+        .select();
+
+    final scores = <String, Map<String, dynamic>>{};
+    for (final row in rows) {
+      final venueId = row['venue_id'] as String?;
+      if (venueId != null) {
+        scores[venueId] = row;
+      }
+    }
+    return scores;
+  }
+}
+
+=== FILE: D:\gawwak_app\lib\features\places\data\repositories\venues_repository_impl.dart ===
+import 'package:flutter/foundation.dart';
+
+import '../../domain/entities/venue.dart';
+import '../../domain/repositories/venues_repository.dart';
+import '../data_sources/venues_remote_data_source.dart';
+
+/// Ø¨ÙŠØ­ÙˆÙ‘Ù„ ØµÙÙˆÙ Supabase Ù„ÙƒÙŠØ§Ù†Ø§Øª Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ØŒ ÙˆØ¨ÙŠØ¬Ù…Ù‘Ø¹ Ø§Ù„Ø£Ù…Ø§ÙƒÙ† Ù…Ø¹ Ù…ØªÙˆØ³Ø·Ø§ØªÙ‡Ø§.
+class VenuesRepositoryImpl implements VenuesRepository {
+  final VenuesRemoteDataSource remoteDataSource;
+
+  VenuesRepositoryImpl(this.remoteDataSource);
+
+  @override
+  Future<List<Venue>> getVenues({String? type, String? search}) async {
+    final rows = await remoteDataSource.fetchVenues(type: type, search: search);
+    final scores = await _scoresOrEmpty();
+
+    return rows
+        .map((row) => _venueFromMap(row, scores[row['id'] as String?]))
+        .toList();
+  }
+
+  @override
+  Future<Venue> getVenueById(String id) async {
+    final row = await remoteDataSource.fetchVenueById(id);
+    if (row == null) {
+      throw Exception('Venue not found');
+    }
+
+    final scores = await _scoresOrEmpty();
+    return _venueFromMap(row, scores[id]);
+  }
+
+  /// Ø§Ù„Ù…ØªÙˆØ³Ø·Ø§Øª Ù…Ø´ Ø£Ø³Ø§Ø³ÙŠØ© Ù„Ø¹Ø±Ø¶ Ø§Ù„Ù‚Ø§ÙŠÙ…Ø©ØŒ ÙÙ„Ùˆ Ø§Ù„Ù€ View Ù…Ø´ Ù…ÙˆØ¬ÙˆØ¯ Ø£Ùˆ ÙØ´Ù„
+  /// Ø§Ù„Ù‚Ø§ÙŠÙ…Ø© Ø¨ØªØ¸Ù‡Ø± Ø¹Ø§Ø¯ÙŠ Ù…Ù† ØºÙŠØ± Ø£Ø±Ù‚Ø§Ù… Ø¨Ø¯Ù„ Ù…Ø§ Ø§Ù„Ø´Ø§Ø´Ø© ÙƒÙ„Ù‡Ø§ ØªØ¶Ø±Ø¨.
+  Future<Map<String, Map<String, dynamic>>> _scoresOrEmpty() async {
+    try {
+      return await remoteDataSource.fetchScores();
+    } catch (e) {
+      debugPrint('Scores unavailable: $e');
+      return {};
+    }
+  }
+
+  Venue _venueFromMap(
+    Map<String, dynamic> map,
+    Map<String, dynamic>? scoreRow,
+  ) {
+    return Venue(
+      id: map['id'] as String,
+      name: (map['name'] as String?) ?? '',
+      address: (map['address'] as String?) ?? '',
+      latitude: (map['latitude'] as num?)?.toDouble() ?? 0,
+      longitude: (map['longitude'] as num?)?.toDouble() ?? 0,
+      venueType: (map['venue_type'] as String?) ?? '',
+      description: map['description'] as String?,
+      workingHours: map['working_hours'] as String?,
+      score: scoreRow == null ? null : _scoreFromMap(scoreRow),
+    );
+  }
+
+  VenueScore _scoreFromMap(Map<String, dynamic> map) {
+    final lastReview = map['last_review_at']?.toString();
+
+    return VenueScore(
+      quietness: (map['avg_quietness'] as num?)?.toDouble(),
+      crowd: (map['avg_crowd'] as num?)?.toDouble(),
+      wifi: (map['avg_wifi'] as num?)?.toDouble(),
+      outlets: (map['avg_outlets'] as num?)?.toDouble(),
+      seating: (map['avg_seating'] as num?)?.toDouble(),
+      lighting: (map['avg_lighting'] as num?)?.toDouble(),
+      reviewsCount: (map['reviews_count'] as num?)?.toInt() ?? 0,
+      lastReviewAt: lastReview == null ? null : DateTime.tryParse(lastReview),
+      confidenceLevel: (map['confidence_level'] as String?) ?? 'low',
+    );
+  }
+}
+
+=== FILE: D:\gawwak_app\lib\features\places\domain\entities\venue.dart ===
+/// Ø§Ù„Ù…ÙƒØ§Ù† Ø²ÙŠ Ù…Ø§ Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ Ù…Ø­ØªØ§Ø¬Ù‡ØŒ Ù…Ù† ØºÙŠØ± Ø£ÙŠ Ø­Ø§Ø¬Ø© Ø®Ø§ØµØ© Ø¨Ù€ Supabase.
+class Venue {
+  final String id;
+  final String name;
+  final String address;
+  final double latitude;
+  final double longitude;
+
+  /// cafe / library / workspace / restaurant
+  final String venueType;
+  final String? description;
+  final String? workingHours;
+  final VenueScore? score;
+
+  const Venue({
+    required this.id,
+    required this.name,
+    required this.address,
+    required this.latitude,
+    required this.longitude,
+    required this.venueType,
+    this.description,
+    this.workingHours,
+    this.score,
+  });
+
+  /// Ù‡Ù„ Ø§Ù„Ù…ÙƒØ§Ù† Ø¹Ù†Ø¯Ù‡ ØªÙ‚ÙŠÙŠÙ…Ø§Øª ÙØ¹Ù„Ù‹Ø§ØŸ Ù„Ùˆ Ù„Ø£ØŒ Ø§Ù„Ø´Ø§Ø´Ø© Ø¨ØªÙ‚ÙˆÙ„ "Ù„Ø³Ù‡ Ù…ÙÙŠØ´ ØªÙ‚ÙŠÙŠÙ…Ø§Øª".
+  bool get hasScore => score != null && score!.reviewsCount > 0;
+}
+
+/// Ù…ØªÙˆØ³Ø·Ø§Øª Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª Ø§Ù„Ù„ÙŠ Ø¬Ø§ÙŠØ© Ù…Ù† Ø§Ù„Ù€ View.
+class VenueScore {
+  final double? quietness;
+  final double? crowd;
+  final double? wifi;
+  final double? outlets;
+  final double? seating;
+  final double? lighting;
+  final int reviewsCount;
+  final DateTime? lastReviewAt;
+
+  /// low / medium / high
+  final String confidenceLevel;
+
+  const VenueScore({
+    this.quietness,
+    this.crowd,
+    this.wifi,
+    this.outlets,
+    this.seating,
+    this.lighting,
+    required this.reviewsCount,
+    this.lastReviewAt,
+    this.confidenceLevel = 'low',
+  });
+
+  /// Ù…ØªÙˆØ³Ø· Ø§Ù„Ø®ØµØ§Ø¦Øµ Ø§Ù„Ù„ÙŠ Ø¨ØªÙØ±Ù‚ ÙØ¹Ù„Ù‹Ø§ ÙÙŠ Ø§Ù„Ù…Ø°Ø§ÙƒØ±Ø© ÙˆØ§Ù„Ø´ØºÙ„.
+  /// Ø¯ÙŠ Ø£Ø¨Ø³Ø· Ù…Ø¹Ø§Ø¯Ù„Ø©ØŒ ÙˆØ£ÙŠ ÙˆØ²Ù† ØªØ§Ù†ÙŠ ØªØ­Ø¨Ù‡ ÙŠØªØ¸Ø¨Ø· Ù‡Ù†Ø§ ÙˆØ¨Ø³.
+  double? get studyScore {
+    final values = [quietness, wifi, outlets, seating]
+        .whereType<double>()
+        .toList();
+    if (values.isEmpty) return null;
+    final total = values.reduce((a, b) => a + b);
+    return total / values.length;
+  }
+}
+
+=== FILE: D:\gawwak_app\lib\features\places\domain\repositories\venues_repository.dart ===
+import '../entities/venue.dart';
+
+/// Ø§Ù„Ø¹Ù‚Ø¯ Ø§Ù„Ù„ÙŠ Ø§Ù„Ù€ presentation Ø¨ÙŠØªØ¹Ø§Ù…Ù„ Ù…Ø¹Ø§Ù‡ØŒ Ù…Ù† ØºÙŠØ± Ù…Ø§ ÙŠØ¹Ø±Ù Supabase.
+abstract class VenuesRepository {
+  /// Ù‚Ø§ÙŠÙ…Ø© Ø§Ù„Ø£Ù…Ø§ÙƒÙ† Ø§Ù„Ù†Ø´Ø·Ø©ØŒ Ù…Ø¹ ÙÙ„ØªØ±Ø© Ø§Ø®ØªÙŠØ§Ø±ÙŠØ© Ø¨Ø§Ù„Ù†ÙˆØ¹ Ø£Ùˆ Ø¨Ø§Ù„Ø¨Ø­Ø«.
+  Future<List<Venue>> getVenues({String? type, String? search});
+
+  /// Ù…ÙƒØ§Ù† ÙˆØ§Ø­Ø¯ Ø¨Ù…Ø¹Ø±Ù‘ÙÙ‡ØŒ Ù„Ø´Ø§Ø´Ø© Ø§Ù„ØªÙØ§ØµÙŠÙ„ Ø¨Ø¹Ø¯ÙŠÙ†.
+  Future<Venue> getVenueById(String id);
+}
+
+=== FILE: D:\gawwak_app\lib\features\places\presentation\providers\venues_provider.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+
+import '../../../../core/network/supabase_client.dart';
+import '../../data/data_sources/venues_remote_data_source.dart';
+import '../../data/repositories/venues_repository_impl.dart';
+import '../../domain/entities/venue.dart';
+import '../../domain/repositories/venues_repository.dart';
+
+// 1. Data Source
+final venuesRemoteDataSourceProvider = Provider<VenuesRemoteDataSource>((ref) {
+  return VenuesRemoteDataSourceImpl(ref.watch(supabaseClientProvider));
+});
+
+// 2. Repository
+final venuesRepositoryProvider = Provider<VenuesRepository>((ref) {
+  return VenuesRepositoryImpl(ref.watch(venuesRemoteDataSourceProvider));
+});
+
+/// Ø­Ø§Ù„Ø© Ù‚Ø§ÙŠÙ…Ø© Ø§Ù„Ø£Ù…Ø§ÙƒÙ†: ØªØ­Ù…ÙŠÙ„ / Ø¨ÙŠØ§Ù†Ø§Øª / Ø®Ø·Ø£ØŒ Ù…Ø¹ Ø§Ù„ÙÙ„ØªØ± ÙˆØ§Ù„Ø¨Ø­Ø«.
+class VenuesNotifier extends StateNotifier<AsyncValue<List<Venue>>> {
+  final VenuesRepository _repository;
+
+  VenuesNotifier(this._repository) : super(const AsyncValue.loading()) {
+    load();
+  }
+
+  String? _selectedType;
+  String _search = '';
+
+
+  Future<void> load() async {
+    // Ø¨Ù†Ø¹Ø±Ø¶ Ø§Ù„ØªØ­Ù…ÙŠÙ„ Ø£ÙˆÙ„ Ù…Ø±Ø© Ø¨Ø³ØŒ Ø¹Ø´Ø§Ù† ØªØºÙŠÙŠØ± Ø§Ù„ÙÙ„ØªØ± Ù…ÙŠØ¹Ù…Ù„Ø´ Ø±Ø¹Ø´Ø© ÙÙŠ Ø§Ù„Ø´Ø§Ø´Ø©.
+    if (state.value == null) {
+      state = const AsyncValue.loading();
+    }
+
+    try {
+      final venues = await _repository.getVenues(
+        type: _selectedType,
+        search: _search,
+      );
+      state = AsyncValue.data(venues);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> setType(String? type) async {
+    if (_selectedType == type) return;
+    _selectedType = type;
+    await load();
+  }
+
+  Future<void> search(String value) async {
+    if (_search == value) return;
+    _search = value;
+    await load();
+  }
+
+  /// Ø´ÙŠÙ„ Ø§Ù„ÙÙ„ØªØ± ÙˆØ§Ù„Ø¨Ø­Ø« Ù…Ø¹ Ø¨Ø¹Ø¶ Ø¨Ø·Ù„Ø¨ ÙˆØ§Ø­Ø¯ Ø¨Ø¯Ù„ Ø·Ù„Ø¨ÙŠÙ†.
+  Future<void> clearFilters() async {
+    _selectedType = null;
+    _search = '';
+    await load();
+  }
+}
+
+// 3. Ø§Ù„Ø­Ø§Ù„Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©
+final venuesNotifierProvider =
+    StateNotifierProvider<VenuesNotifier, AsyncValue<List<Venue>>>((ref) {
+  return VenuesNotifier(ref.watch(venuesRepositoryProvider));
+});
+
+=== FILE: D:\gawwak_app\lib\features\places\presentation\screens\venues_screen.dart ===
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../providers/venues_provider.dart';
+import '../widgets/venue_card.dart';
+
+class VenuesScreen extends ConsumerStatefulWidget {
+  const VenuesScreen({super.key});
+
+  @override
+  ConsumerState<VenuesScreen> createState() => _VenuesScreenState();
+}
+
+class _VenuesScreenState extends ConsumerState<VenuesScreen> {
+  final _searchController = TextEditingController();
+  Timer? _debounce;
+  String? _selectedType;
+
+  static const _types = ['cafe', 'library', 'workspace', 'restaurant'];
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  /// Ø¨Ù†Ø³ØªÙ†Ù‰ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… ÙŠØ®Ù„Øµ ÙƒØªØ§Ø¨Ø© Ù‚Ø¨Ù„ Ù…Ø§ Ù†Ø¶Ø±Ø¨ request.
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      ref.read(venuesNotifierProvider.notifier).search(value.trim());
+    });
+  }
+
+  Future<void> _refresh() async {
+    await ref.read(venuesNotifierProvider.notifier).load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = ref.watch(authNotifierProvider).value;
+    final venuesState = ref.watch(venuesNotifierProvider);
+    final selectedType = _selectedType;
+
+    final greetingName = (user?.displayName ?? '').isNotEmpty
+        ? user!.displayName
+        : 'ØµØ¯ÙŠÙ‚ÙŠ';
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Ø£Ù‡Ù„Ø§Ù‹ ÙŠØ§ $greetingName ðŸ‘‹'),
+          actions: [
+            IconButton(
+              icon: const PhosphorIcon(PhosphorIconsRegular.arrowsClockwise),
+              tooltip: 'ØªØ­Ø¯ÙŠØ«',
+              onPressed: _refresh,
+            ),
+            IconButton(
+              icon: const PhosphorIcon(PhosphorIconsRegular.signOut),
+              tooltip: 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬',
+              onPressed: () {
+                ref.read(authNotifierProvider.notifier).logout();
+              },
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: _onSearchChanged,
+                  textInputAction: TextInputAction.search,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Ø¯ÙˆÙ‘Ø± Ø¹Ù„Ù‰ Ù…ÙƒØ§Ù† Ø¨Ø§Ù„Ø§Ø³Ù… Ø£Ùˆ Ø§Ù„Ø¹Ù†ÙˆØ§Ù†',
+                    hintStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textTertiary,
+                    ),
+                    prefixIcon: const PhosphorIcon(
+                      PhosphorIconsRegular.magnifyingGlass,
+                      color: AppColors.textTertiary,
+                    ),
+                    filled: true,
+                    fillColor: AppColors.surfaceVariant,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 42,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  children: [
+                    _TypeChip(
+                      label: 'Ø§Ù„ÙƒÙ„',
+                      selected: selectedType == null,
+                      onTap: () {
+                        setState(() => _selectedType = null);
+                        ref.read(venuesNotifierProvider.notifier).setType(null);
+                      },
+                    ),
+                    for (final type in _types)
+                      _TypeChip(
+                        label: venueTypeLabel(type),
+                        selected: selectedType == type,
+                        onTap: () {
+                          setState(() => _selectedType = type);
+                          ref
+                              .read(venuesNotifierProvider.notifier)
+                              .setType(type);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Expanded(
+                child: venuesState.when(
+                  loading: () => const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
+                  error: (error, _) => _ErrorState(
+                    message: 'Ù…Ø´ Ø¹Ø§Ø±ÙÙŠÙ† Ù†Ø¬ÙŠØ¨ Ø§Ù„Ø£Ù…Ø§ÙƒÙ† Ø¯Ù„ÙˆÙ‚ØªÙŠØŒ Ø¬Ø±Ù‘Ø¨ ØªØ§Ù†ÙŠ',
+                    onRetry: _refresh,
+                  ),
+                  data: (venues) {
+                    if (venues.isEmpty) {
+                      return _EmptyState(
+                        hasFilter: selectedType != null ||
+                            _searchController.text.trim().isNotEmpty,
+                        onClear: () {
+                          _searchController.clear();
+                          setState(() => _selectedType = null);
+                          ref
+                              .read(venuesNotifierProvider.notifier)
+                              .clearFilters();
+                        },
+                      );
+                    }
+
+                    return RefreshIndicator(
+                      color: AppColors.primary,
+                      onRefresh: _refresh,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                        itemCount: venues.length,
+                        separatorBuilder: (context, index) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final venue = venues[index];
+                          return VenueCard(venue: venue);
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TypeChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _TypeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.borderSubtle,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: selected ? Colors.white : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final bool hasFilter;
+  final VoidCallback onClear;
+
+  const _EmptyState({required this.hasFilter, required this.onClear});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const PhosphorIcon(
+              PhosphorIconsRegular.storefront,
+              size: 54,
+              color: AppColors.textTertiary,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              hasFilter ? 'Ù…ÙÙŠØ´ Ù†ØªØ§ÙŠØ¬ Ù„Ù„ÙÙ„ØªØ± Ø¯Ù‡' : 'Ù„Ø³Ù‡ Ù…ÙÙŠØ´ Ø£Ù…Ø§ÙƒÙ† Ù‡Ù†Ø§',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              hasFilter
+                  ? 'Ø¬Ø±Ù‘Ø¨ ÙƒÙ„Ù…Ø© ØªØ§Ù†ÙŠØ© Ø£Ùˆ Ø´ÙŠÙ„ Ø§Ù„ÙÙ„ØªØ±'
+                  : 'Ø£ÙˆÙ„ Ù…Ø§ Ù†Ø¶ÙŠÙ Ø£Ù…Ø§ÙƒÙ† Ù‡ØªØ¸Ù‡Ø± Ù‡Ù†Ø§',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (hasFilter) ...[
+              const SizedBox(height: 18),
+              CustomButton(
+                text: 'Ø´ÙŠÙ„ Ø§Ù„ÙÙ„ØªØ±',
+                isOutlined: true,
+                onPressed: onClear,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  final String message;
+  final Future<void> Function() onRetry;
+
+  const _ErrorState({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const PhosphorIcon(
+              PhosphorIconsRegular.warningCircle,
+              size: 48,
+              color: AppColors.danger,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 18),
+            CustomButton(
+              text: 'Ø¬Ø±Ù‘Ø¨ ØªØ§Ù†ÙŠ',
+              isOutlined: true,
+              onPressed: onRetry,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+=== FILE: D:\gawwak_app\lib\features\places\presentation\widgets\venue_card.dart ===
+import 'package:flutter/material.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../domain/entities/venue.dart';
+
+/// Ø§Ø³Ù… Ø§Ù„Ù†ÙˆØ¹ Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠ Ø²ÙŠ Ù…Ø§ Ù‡Ùˆ ÙÙŠ Ø§Ù„Ø¯Ø§ØªØ§Ø¨ÙŠØ².
+String venueTypeLabel(String type) {
+  switch (type) {
+    case 'cafe':
+      return 'ÙƒØ§ÙÙŠÙ‡';
+    case 'library':
+      return 'Ù…ÙƒØªØ¨Ø©';
+    case 'workspace':
+      return 'Ù…Ø³Ø§Ø­Ø© Ø¹Ù…Ù„';
+    case 'restaurant':
+      return 'Ù…Ø·Ø¹Ù…';
+    default:
+      return 'Ù…ÙƒØ§Ù†';
+  }
+}
+
+IconData venueTypeIcon(String type) {
+  switch (type) {
+    case 'cafe':
+      return PhosphorIconsRegular.coffee;
+    case 'library':
+      return PhosphorIconsRegular.books;
+    case 'workspace':
+      return PhosphorIconsRegular.laptop;
+    case 'restaurant':
+      return PhosphorIconsRegular.forkKnife;
+    default:
+      return PhosphorIconsRegular.mapPin;
+  }
+}
+
+String confidenceLabel(String level) {
+  if (level == 'high') return 'Ø«Ù‚Ø© Ø¹Ø§Ù„ÙŠØ©';
+  if (level == 'medium') return 'Ø«Ù‚Ø© Ù…ØªÙˆØ³Ø·Ø©';
+  return 'Ø«Ù‚Ø© Ù…Ù†Ø®ÙØ¶Ø©';
+}
+
+class VenueCard extends StatelessWidget {
+  final Venue venue;
+
+  const VenueCard({super.key, required this.venue});
+
+  @override
+  Widget build(BuildContext context) {
+    final score = venue.score;
+    final studyScore = score?.studyScore;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderSubtle),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withOpacity(0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PhosphorIcon(
+                      venueTypeIcon(venue.venueType),
+                      size: 15,
+                      color: AppColors.primaryDark,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      venueTypeLabel(venue.venueType),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              if (studyScore != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const PhosphorIcon(
+                        PhosphorIconsRegular.star,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        studyScore.toStringAsFixed(1),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            venue.name,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: PhosphorIcon(
+                  PhosphorIconsRegular.mapPin,
+                  size: 15,
+                  color: AppColors.textTertiary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  venue.address,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    height: 1.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if ((venue.description ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              venue.description!.trim(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.6,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          if (score != null && score.reviewsCount > 0) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (score.quietness != null)
+                  _ScorePill(
+                    icon: PhosphorIconsRegular.speakerSimpleHigh,
+                    label: 'Ù‡Ø¯ÙˆØ¡',
+                    value: score.quietness!,
+                  ),
+                if (score.wifi != null)
+                  _ScorePill(
+                    icon: PhosphorIconsRegular.wifiHigh,
+                    label: 'ÙˆØ§ÙŠ ÙØ§ÙŠ',
+                    value: score.wifi!,
+                  ),
+                if (score.outlets != null)
+                  _ScorePill(
+                    icon: PhosphorIconsRegular.plug,
+                    label: 'ÙÙŠØ´',
+                    value: score.outlets!,
+                  ),
+                if (score.seating != null)
+                  _ScorePill(
+                    icon: PhosphorIconsRegular.armchair,
+                    label: 'Ù‚Ø¹Ø¯Ø©',
+                    value: score.seating!,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Text(
+                  confidenceLabel(score.confidenceLevel),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Â· ${score.reviewsCount} ØªÙ‚ÙŠÙŠÙ…',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ] else
+            const Text(
+              'Ù„Ø³Ù‡ Ù…ÙÙŠØ´ ØªÙ‚ÙŠÙŠÙ…Ø§Øª â€” ÙƒÙ† Ø£ÙˆÙ„ ÙˆØ§Ø­Ø¯ ÙŠÙ‚ÙŠÙ‘Ù… Ø§Ù„Ù…ÙƒØ§Ù†',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textTertiary,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScorePill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final double value;
+
+  const _ScorePill({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PhosphorIcon(icon, size: 14, color: AppColors.textSecondary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            value.toStringAsFixed(1),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

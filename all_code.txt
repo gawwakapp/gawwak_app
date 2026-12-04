@@ -1,0 +1,1888 @@
+﻿=== FILE: D:\gawwak_app\lib\app.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
+
+class GawwakApp extends ConsumerWidget {
+  const GawwakApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
+      title: 'Gawwak - Ø¬ÙˆÙƒ',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      routerConfig: router,
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\main.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'app.dart';
+
+void main() async {
+  // 1. Ø§Ù„ØªØ£ÙƒØ¯ Ù…Ù† ØªÙ‡ÙŠØ¦Ø© Ø§Ù„Ù€ Widgets Ù‚Ø¨Ù„ Ø£ÙŠ ÙƒÙˆØ¯ Ø®Ø§Ø±Ø¬ÙŠ
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 2. ØªÙ‡ÙŠØ¦Ø© Supabase (Ø­Ø· Ø¨ÙŠØ§Ù†Ø§ØªÙƒ Ù‡Ù†Ø§)
+  await Supabase.initialize(
+    url: 'https://mdhiikarsimsllgwgvjo.supabase.co',
+    anonKey: 'sb_publishable_LMYpsKBSpj8hF0vDM8j1DQ_pUl20pWd',
+  );
+
+  // 3. ØªØ´ØºÙŠÙ„ Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ Ù…Ø¹ Riverpod
+  runApp(
+    const ProviderScope(
+      child: GawwakApp(),
+    ),
+  );
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\core\constants\app_colors.dart ===
+import 'package:flutter/material.dart';
+
+class AppColors {
+  AppColors._();
+
+  // Brand Colors (Ø§Ù„Ø£Ø³Ø§Ø³ÙŠØ©)
+  static const Color primary = Color(0xFF0E9F6E);
+  static const Color primaryLight = Color(0xFF12B981);
+  static const Color primaryDark = Color(0xFF0A7A55);
+
+  // Accent Colors (Ø§Ù„Ø­ÙŠÙˆÙŠØ© ÙˆØ§Ù„Ø¨Ù‡Ø¬Ø©)
+  static const Color accentAmber = Color(0xFFFB8500);
+  static const Color accentLime = Color(0xFFD6ED17);
+  static const Color accentCoral = Color(0xFFFF6B6B);
+
+  // Canvas & Backgrounds (Ø§Ù„Ø®Ù„ÙÙŠØ§Øª Ø§Ù„Ù…Ø±ÙŠØ­Ø©)
+  static const Color canvas = Color(0xFFF5F6F5);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceVariant = Color(0xFFF0F2F1);
+
+  // Neutral & Text Colors (Ø§Ù„Ù†ØµÙˆØµ)
+  static const Color textPrimary = Color(0xFF0E1B15);
+  static const Color textSecondary = Color(0xFF66706B);
+  static const Color textTertiary = Color(0xFF98A29B);
+  static const Color borderSubtle = Color(0xFFE6E9E7);
+
+  // Semantic Colors (Ø­Ø§Ù„Ø© Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª ÙˆÙ…Ø¤Ø´Ø± Ø§Ù„Ø«Ù‚Ø©)
+  static const Color success = Color(0xFF2D8A3E);
+  static const Color warning = Color(0xFFE5A100);
+  static const Color danger = Color(0xFFE5484D);
+  static const Color dangerBg = Color(0xFFFEF3F2);
+  static const Color dangerLine = Color(0xFFF3B4AF);
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\core\constants\app_strings.dart ===
+
+
+
+=== FILE: D:\gawwak_app\lib\core\constants\app_typography.dart ===
+
+
+
+=== FILE: D:\gawwak_app\lib\core\errors\auth_error_handler.dart ===
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class AuthErrorHandler {
+  AuthErrorHandler._();
+
+  static String getFriendlyErrorMessage(Object error) {
+    var message = error.toString().toLowerCase();
+    if (error is AuthException) {
+      message = error.message.toLowerCase();
+    }
+
+    if (message.contains('invalid login credentials') ||
+        message.contains('invalid credentials') ||
+        message.contains('user not found') ||
+        message.contains('email or password')) {
+      return 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø£Ùˆ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ ØºÙ„Ø·ØŒ ØªØ£ÙƒØ¯ ÙˆØ¬Ø±Ø¨ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('already registered') ||
+        message.contains('already exists') ||
+        message.contains('user already exists') ||
+        message.contains('email already registered')) {
+      return 'Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø¯Ù‡ Ù…Ø³Ø¬Ù„ Ø¹Ù†Ø¯Ù†Ø§ Ù‚Ø¨Ù„ ÙƒØ¯Ù‡ØŒ Ø¬Ø±Ø¨ ØªØ¯Ø®Ù„ Ø¨ÙŠÙ‡';
+    }
+    if (message.contains('email not confirmed') ||
+        message.contains('email confirmation')) {
+      return 'Ø£ÙƒØ¯ Ø¨Ø±ÙŠØ¯Ùƒ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ Ù…Ù† Ø§Ù„Ø±Ø³Ø§Ù„Ø© Ø§Ù„Ù„ÙŠ ÙˆØµÙ„ØªÙƒ ÙˆØ¬Ø±Ø¨ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('network') ||
+        message.contains('socketexception') ||
+        message.contains('failed host lookup') ||
+        message.contains('connection timed out') ||
+        message.contains('timeout')) {
+      return 'ØªØ£ÙƒØ¯ Ù…Ù† Ø§ØªØµØ§Ù„Ùƒ Ø¨Ø§Ù„Ø¥Ù†ØªØ±Ù†Øª ÙˆØ­Ø§ÙˆÙ„ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('rate limit') ||
+        message.contains('too many requests')) {
+      return 'Ù…Ø­Ø§ÙˆÙ„Ø§Øª ÙƒØªÙŠØ±! Ø§Ø³ØªÙ†Ù‰ Ø¯Ù‚ÙŠÙ‚Ø© ÙˆØ¬Ø±Ø¨ ØªØ§Ù†ÙŠ';
+    }
+    if (message.contains('too short') ||
+        message.contains('at least') ||
+        message.contains('minimum password length') ||
+        message.contains('weak password')) {
+      return 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù‚ØµÙŠØ±Ø© Ø¬Ø¯Ø§Ù‹ (Ù…Ø­ØªØ§Ø¬Ø© 8 Ø®Ø§Ù†Ø§Øª)';
+    }
+
+    return 'Ø­Ø¯Ø« Ø®Ø·Ø£ØŒ ÙŠØ±Ø¬Ù‰ Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø© Ù…Ø±Ø© Ø£Ø®Ø±Ù‰';
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\core\errors\exceptions.dart ===
+
+
+
+=== FILE: D:\gawwak_app\lib\core\errors\failures.dart ===
+
+
+
+=== FILE: D:\gawwak_app\lib\core\network\supabase_client.dart ===
+
+
+
+=== FILE: D:\gawwak_app\lib\core\router\app_router.dart ===
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gawwak_app/features/auth/presentation/screens/home_screen.dart';
+import 'package:gawwak_app/features/auth/presentation/screens/reset_password_screen.dart';
+import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../features/auth/presentation/screens/sign_up_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class AppRoutes {
+  AppRoutes._();
+  static const signIn = '/sign-in';
+  static const signUp = '/sign-up';
+  static const home = '/home';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Ø¨ÙŠØ®Ù„ÙŠ Ø§Ù„Ù€ router ÙŠØ¹ÙŠØ¯ Ø§Ù„ÙØ­Øµ ÙƒÙ„ Ù…Ø§ Ø­Ø§Ù„Ø© ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ ØªØªØºÙŠØ±
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authNotifierProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+  final sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    debugPrint('AUTH EVENT: ${data.event}');
+    if (data.event == AuthChangeEvent.passwordRecovery) {
+      ref.read(passwordRecoveryProvider.notifier).state = true;
+      refresh.value++;
+    }
+  });
+  ref.onDispose(sub.cancel);
+
+  return GoRouter(
+    initialLocation: AppRoutes.signIn,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      if (ref.read(passwordRecoveryProvider)) {
+        return state.matchedLocation == AppRoutes.resetPassword
+            ? null
+            : AppRoutes.resetPassword;
+      }
+      final auth = ref.read(authNotifierProvider);
+
+      // Ø£ÙˆÙ„ ÙØªØ­Ø© Ù„Ù„ØªØ·Ø¨ÙŠÙ‚ ÙˆÙ„Ø³Ù‡ Ø¨Ù†ÙØ­Øµ Ø§Ù„Ù€ session: Ù…ØªØ­Ø±ÙƒØ´
+      if (auth.isLoading && !auth.hasValue) return null;
+
+      final loggedIn = auth.value != null;
+      final location = state.matchedLocation;
+      final inAuthPages =
+          location == AppRoutes.signIn ||
+          location == AppRoutes.signUp ||
+          location == AppRoutes.forgotPassword;
+
+      if (!loggedIn && !inAuthPages) return AppRoutes.signIn;
+      if (loggedIn && inAuthPages) return AppRoutes.home;
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomeScreen(),
+      ),
+    ],
+  );
+});
+
+
+
+=== FILE: D:\gawwak_app\lib\core\theme\app_theme.dart ===
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../constants/app_colors.dart';
+
+class AppTheme {
+  AppTheme._();
+
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: AppColors.canvas,
+      primaryColor: AppColors.primary,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        primary: AppColors.primary,
+        secondary: AppColors.accentAmber,
+        surface: AppColors.surface,
+      ),
+      // Ø¥Ø¹Ø¯Ø§Ø¯ Ø§Ù„Ø®Ø· Ø§Ù„Ø¹Ø±Ø¨ÙŠ Ø§Ù„Ù…Ø±ÙƒØ²ÙŠ
+      textTheme: GoogleFonts.cairoTextTheme().apply(
+        bodyColor: AppColors.textPrimary,
+        displayColor: AppColors.textPrimary,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.canvas,
+        elevation: 0,
+        centerTitle: true,
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        titleTextStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+
+      cardTheme: CardThemeData(
+        color: AppColors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.borderSubtle, width: 1),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\core\utils\helpers.dart ===
+
+
+
+=== FILE: D:\gawwak_app\lib\core\utils\validators.dart ===
+class AppValidators {
+  AppValidators._();
+
+  // ÙØ­Øµ Ø§Ù„Ø§Ø³Ù…
+  static String? validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ø³Ù…Ùƒ Ø¨Ø§Ù„ÙƒØ§Ù…Ù„';
+    }
+    if (value.trim().length < 2) {
+      return 'Ø§Ù„Ø§Ø³Ù… ÙŠØ¬Ø¨ Ø£Ù† ÙŠÙƒÙˆÙ† 2 Ø£Ø­Ø±Ù Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„';
+    }
+    return null;
+  }
+
+  // ÙØ­Øµ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ
+  static String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ';
+    }
+    // Regex Ù‚ÙŠØ§Ø³ÙŠ Ù„ÙØ­Øµ ØµÙŠØºØ© Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ø§Ù„ØµØ­ÙŠØ­Ø©
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+    );
+    if (!emailRegex.hasMatch(value.trim())) {
+      return 'ØµÙŠØºØ© Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ ØºÙŠØ± ØµØ­ÙŠØ­Ø©';
+    }
+    return null;
+  }
+
+  // 1. ÙØ­Øµ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø¹Ù†Ø¯ "Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙŠØ¯" (Strict)
+  static String? validateSignUpPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+    }
+    if (value.length < 8) {
+      return 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ù„Ø§Ø²Ù… ØªÙƒÙˆÙ† 8 Ø®Ø§Ù†Ø§Øª Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„';
+    }
+    if (!RegExp(r'^(?=.*[a-zA-Z])(?=.*[0-9]).+$').hasMatch(value)) {
+      return 'ÙŠØ¬Ø¨ Ø£Ù† ØªØ­ØªÙˆÙŠ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø¹Ù„Ù‰ Ø­Ø±ÙˆÙ ÙˆØ£Ø±Ù‚Ø§Ù…';
+    }
+    return null;
+  }
+
+  // 2. ÙØ­Øµ Ø§Ù„Ø¨Ø§Ø³ÙˆØ±Ø¯ Ø¹Ù†Ø¯ "ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„" (Simple)
+  static String? validateLoginPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±';
+    }
+    // ÙÙŠ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù…ÙŠÙ‡Ù…Ù†Ø§Ø´ Ø§Ù„ÙÙˆØ±Ù…Ø§ØªØŒ Ø¨Ù†Ø³ÙŠØ¨ Ø§Ù„Ø³ÙŠØ±ÙØ± Ù‡Ùˆ Ø§Ù„Ù„ÙŠ ÙŠÙ‚Ø±Ø±
+    return null;
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\core\widgets\custom_button.dart ===
+import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
+
+class CustomButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final bool isLoading;
+  final Color? backgroundColor;
+  final Color textColor;
+  final bool isOutlined;
+
+  const CustomButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    this.isLoading = false,
+    this.backgroundColor,
+    this.textColor = Colors.white,
+    this.isOutlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = isLoading || onPressed == null;
+    final radius = BorderRadius.circular(17);
+
+    final content = isLoading
+        ? SizedBox(
+            height: 22,
+            width: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: isOutlined ? AppColors.primary : Colors.white,
+            ),
+          )
+        : Text(
+            text,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: isOutlined ? AppColors.primary : textColor,
+            ),
+          );
+
+    if (isOutlined) {
+      return SizedBox(
+        width: double.infinity,
+        height: 56,
+        child: OutlinedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            side: const BorderSide(color: AppColors.primary, width: 1.5),
+            shape: RoundedRectangleBorder(borderRadius: radius),
+          ),
+          child: content,
+        ),
+      );
+    }
+
+    final solid = backgroundColor;
+
+    return Opacity(
+      opacity: disabled && !isLoading ? 0.5 : 1,
+      child: Container(
+        width: double.infinity,
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          color: solid,
+          gradient: solid == null
+              ? const LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [AppColors.primaryLight, AppColors.primaryDark],
+                )
+              : null,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.30),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: isLoading ? null : onPressed,
+            child: Center(child: content),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\core\widgets\custom_text_field.dart ===
+import 'package:flutter/material.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+import '../constants/app_colors.dart';
+
+class CustomTextField extends StatefulWidget {
+  final String label;
+  final String hintText;
+  final TextEditingController controller;
+  final bool isPassword;
+  final TextInputType keyboardType;
+  final String? Function(String?)? validator;
+  final Widget? prefixIcon;
+
+  const CustomTextField({
+    super.key,
+    required this.label,
+    required this.hintText,
+    required this.controller,
+    this.isPassword = false,
+    this.keyboardType = TextInputType.text,
+    this.validator,
+    this.prefixIcon,
+  });
+
+  @override
+  State<CustomTextField> createState() => _CustomTextFieldState();
+}
+
+class _CustomTextFieldState extends State<CustomTextField> {
+  bool _obscureText = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(15);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: widget.controller,
+          obscureText: widget.isPassword ? _obscureText : false,
+          obscuringCharacter: 'â– ',
+          keyboardType: widget.keyboardType,
+          validator: widget.validator,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            hintStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textTertiary,
+            ),
+            filled: true,
+            fillColor: WidgetStateColor.resolveWith((states) {
+              if (states.contains(WidgetState.error)) {
+                return AppColors.dangerBg;
+              }
+              if (states.contains(WidgetState.focused)) {
+                return AppColors.surface;
+              }
+              return AppColors.surfaceVariant;
+            }),
+            prefixIcon: widget.prefixIcon,
+            prefixIconColor: WidgetStateColor.resolveWith((states) {
+              if (states.contains(WidgetState.error)) {
+                return AppColors.danger;
+              }
+              return states.contains(WidgetState.focused)
+                  ? AppColors.primary
+                  : AppColors.textTertiary;
+            }),
+            suffixIconColor: WidgetStateColor.resolveWith(
+              (states) => states.contains(WidgetState.focused)
+                  ? AppColors.primary
+                  : AppColors.textTertiary,
+            ),
+            suffixIcon: widget.isPassword
+                ? IconButton(
+                    icon: PhosphorIcon(
+                      _obscureText
+                          ? PhosphorIconsRegular.eyeSlash
+                          : PhosphorIconsRegular.eye,
+                    ),
+                    onPressed: () =>
+                        setState(() => _obscureText = !_obscureText),
+                  )
+                : null,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 17,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: AppColors.dangerLine,
+                width: 1.5,
+              ),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: radius,
+              borderSide: const BorderSide(
+                color: AppColors.danger,
+                width: 1.5,
+              ),
+            ),
+            errorStyle: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.danger,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\core\widgets\loading_indicator.dart ===
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\data\data_sources\auth_remote_data_source.dart ===
+import 'package:supabase_flutter/supabase_flutter.dart';
+abstract class AuthRemoteDataSource {
+  Session? get currentUserSession;
+  Future<AuthResponse> signUpWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  });
+  Future<AuthResponse> loginWithEmail({
+    required String email,
+    required String password,
+  });
+  Future<void> signOut();
+    Future<void> sendPasswordResetEmail(String email);
+  Future<void> updatePassword(String newPassword);
+}
+
+
+class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
+  final SupabaseClient supabaseClient;
+  AuthRemoteDataSourceImpl(this.supabaseClient);
+
+  @override
+  Session? get currentUserSession => supabaseClient.auth.currentSession;
+
+  @override
+  Future<AuthResponse> signUpWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    return await supabaseClient.auth.signUp(
+      email: email,
+      password: password,
+      data: {'display_name': displayName}, // Ø­ÙØ¸ Ø§Ù„Ø§Ø³Ù… ÙÙŠ user_metadata
+    );
+  }
+
+  @override
+  Future<AuthResponse> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    return await supabaseClient.auth.signInWithPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  @override
+  Future<void> signOut() async {
+    await supabaseClient.auth.signOut();
+
+  }
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      redirectTo: 'gawwak://reset-password',
+    );
+  }
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    await supabaseClient.auth.updateUser(UserAttributes(password: newPassword));
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\data\repositories\auth_repository_impl.dart ===
+import '../../domain/entities/app_user.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../data_sources/auth_remote_data_source.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  final AuthRemoteDataSource remoteDataSource;
+  AuthRepositoryImpl(this.remoteDataSource);
+
+  @override
+  Future<AppUser> signUpWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    final response = await remoteDataSource.signUpWithEmail(
+      email: email,
+      password: password,
+      displayName: displayName,
+    );
+
+    final identities = response.user?.identities;
+    if (identities != null && identities.isEmpty) {
+      throw Exception('User already registered');
+    }
+
+    if (response.user == null) throw Exception('User is null');
+
+    return AppUser(
+      id: response.user!.id,
+      email: response.user!.email ?? '',
+      displayName: response.user!.userMetadata?['display_name'] ?? '',
+    );
+  }
+
+  @override
+  Future<AppUser> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final response = await remoteDataSource.loginWithEmail(
+      email: email,
+      password: password,
+    );
+
+    if (response.user == null) throw Exception('User is null');
+
+    return AppUser(
+      id: response.user!.id,
+      email: response.user!.email ?? '',
+      displayName: response.user!.userMetadata?['display_name'] ?? '',
+    );
+  }
+
+  @override
+  Future<void> logout() async {
+    await remoteDataSource.signOut();
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await remoteDataSource.sendPasswordResetEmail(email);
+  }
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    await remoteDataSource.updatePassword(newPassword);
+  }
+  @override
+  Future<AppUser?> getCurrentUser() async {
+    final session = remoteDataSource.currentUserSession;
+    if (session == null) return null;
+
+    return AppUser(
+      id: session.user.id,
+      email: session.user.email ?? '',
+      displayName: session.user.userMetadata?['display_name'] ?? '',
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\domain\entities\app_user.dart ===
+class AppUser {
+  final String id;
+  final String email;
+  final String displayName;
+
+  AppUser({
+    required this.id,
+    required this.email,
+    required this.displayName,
+  });
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\domain\repositories\auth_repository.dart ===
+import '../entities/app_user.dart';
+
+abstract class AuthRepository {
+  // Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙŠØ¯ Ø¨Ø§Ù„Ø¨Ø±ÙŠØ¯ ÙˆØ§Ù„Ø§Ø³Ù…
+  Future<AppUser> signUpWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  });
+
+  // ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„
+  Future<AppUser> loginWithEmail({
+    required String email,
+    required String password,
+  });
+
+  // ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬
+  Future<void> logout();
+ // Ù†Ø³ÙŠØª ÙƒÙ„Ù… Ø§Ù„Ù…Ø±ÙˆØ±
+  Future<void> sendPasswordResetEmail(String email);
+  // ØªØ­Ø¯ÙŠØ« ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±
+  Future<void> updatePassword(String newPassword);
+  // Ø§Ù„Ø­ØµÙˆÙ„ Ø¹Ù„Ù‰ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ø§Ù„Ø­Ø§Ù„ÙŠ (Ù„Ùˆ Ù…Ø³Ø¬Ù„ Ø¯Ø®ÙˆÙ„)
+  Future<AppUser?> getCurrentUser();
+
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\presentation\providers\auth_provider.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../data/data_sources/auth_remote_data_source.dart';
+import '../../data/repositories/auth_repository_impl.dart';
+import '../../domain/entities/app_user.dart';
+import '../../domain/repositories/auth_repository.dart';
+
+// 1. Supabase Client Provider
+final supabaseClientProvider = Provider<SupabaseClient>((ref) {
+  return Supabase.instance.client;
+});
+
+// 2. Data Source Provider
+final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
+  return AuthRemoteDataSourceImpl(ref.watch(supabaseClientProvider));
+});
+
+// 3. Repository Provider
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepositoryImpl(ref.watch(authRemoteDataSourceProvider));
+});
+
+// 4. Auth State Notifier (Ø§Ù„Ù…Ø³Ø¤ÙˆÙ„ Ø¹Ù† Ø­Ø§Ù„Ø© ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„)
+class AuthNotifier extends StateNotifier<AsyncValue<AppUser?>> {
+  final AuthRepository _repository;
+
+  AuthNotifier(this._repository) : super(const AsyncValue.loading()) {
+    checkCurrentUser();
+  }
+
+  // ÙØ­Øµ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ø§Ù„Ø­Ø§Ù„ÙŠ Ø£ÙˆÙ„ Ù…Ø§ Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ ÙŠÙØªØ­
+  Future<void> checkCurrentUser() async {
+    try {
+      final user = await _repository.getCurrentUser();
+      state = AsyncValue.data(user);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  // Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      final user = await _repository.signUpWithEmail(
+        email: email,
+        password: password,
+        displayName: displayName,
+      );
+      state = AsyncValue.data(user);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  // ØªØ³Ø¬ÙŠÙ„ Ø¯Ø®ÙˆÙ„
+  Future<void> login({required String email, required String password}) async {
+    state = const AsyncValue.loading();
+    try {
+      final user = await _repository.loginWithEmail(
+        email: email,
+        password: password,
+      );
+      state = AsyncValue.data(user);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  // ØªØ³Ø¬ÙŠÙ„ Ø®Ø±ÙˆØ¬
+  Future<void> logout() async {
+    state = const AsyncValue.loading();
+    try {
+      await _repository.logout();
+      state = const AsyncValue.data(null);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+}
+
+// 5. Auth State Provider Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠ
+final authNotifierProvider =
+    StateNotifierProvider<AuthNotifier, AsyncValue<AppUser?>>((ref) {
+      return AuthNotifier(ref.watch(authRepositoryProvider));
+    });
+// 6. Password Recovery State Provider
+final passwordRecoveryProvider = StateProvider<bool>((ref) => false);
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\presentation\screens\forgot_password_screen.dart ===
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/errors/auth_error_handler.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/custom_text_field.dart';
+import '../providers/auth_provider.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
+  const ForgotPasswordScreen({super.key});
+
+  @override
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  bool _isLoading = false;
+  Timer? _cooldownTimer;
+  int _cooldownSeconds = 0;
+
+  @override
+  void dispose() {
+    _cooldownTimer?.cancel();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  void _showMessage(String message, {bool isError = false}) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isError
+            ? AppColors.dangerBg
+            : AppColors.primary.withOpacity(0.12),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: isError
+                ? AppColors.dangerLine
+                : AppColors.primary.withOpacity(0.35),
+          ),
+        ),
+        margin: const EdgeInsets.all(16),
+        content: Row(
+          children: [
+            PhosphorIcon(
+              isError
+                  ? PhosphorIconsFill.warningCircle
+                  : PhosphorIconsFill.checkCircle,
+              color: isError ? AppColors.danger : AppColors.primary,
+              size: 24,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _startCooldown([int seconds = 60]) {
+    _cooldownTimer?.cancel();
+    setState(() => _cooldownSeconds = seconds);
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_cooldownSeconds <= 1) {
+        timer.cancel();
+        setState(() => _cooldownSeconds = 0);
+      } else {
+        setState(() => _cooldownSeconds--);
+      }
+    });
+  }
+
+  bool _isRateLimitError(Object e) {
+    final text = e.toString().toLowerCase();
+    return text.contains('rate limit') ||
+        text.contains('over_email_send_rate_limit') ||
+        text.contains('429');
+  }
+  Future<void> _onSend() async {
+    if (_cooldownSeconds > 0) return;
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .sendPasswordResetEmail(_emailController.text.trim());
+      if (!mounted) return;
+      _showMessage('Ù„Ùˆ Ø§Ù„Ø¥ÙŠÙ…ÙŠÙ„ Ù…Ø³Ø¬Ù„ Ø¹Ù†Ø¯Ù†Ø§ØŒ Ù‡ÙŠÙˆØµÙ„Ùƒ Ù„ÙŠÙ†Ùƒ Ø¥Ø¹Ø§Ø¯Ø© ØªØ¹ÙŠÙŠÙ† ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±');
+      _startCooldown();
+    } catch (e) {
+      if (!mounted) return;
+      if (_isRateLimitError(e)) {
+        _showMessage('Ø­Ø§ÙˆÙ„Øª ÙƒØªÙŠØ±ØŒ Ø§Ø³ØªÙ†Ù‰ Ø´ÙˆÙŠØ© ÙˆØ¬Ø±Ø¨ ØªØ§Ù†ÙŠ', isError: true);
+        _startCooldown();
+      } else {
+        _showMessage(
+          AuthErrorHandler.getFriendlyErrorMessage(e),
+          isError: true,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: PhosphorIcon(PhosphorIconsRegular.arrowRight),
+            onPressed: () => context.go(AppRoutes.signIn),
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Image.asset(
+                          'assets/images/gawwak-logo-mark-color-1024.png',
+                          width: 96,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Center(
+                        child: Text(
+                          'Ù†Ø³ÙŠØª ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±ØŸ',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Center(
+                        child: Text(
+                          'Ø§ÙƒØªØ¨ Ø¥ÙŠÙ…ÙŠÙ„Ùƒ ÙˆÙ‡Ù†Ø¨Ø¹ØªÙ„Ùƒ Ù„ÙŠÙ†Ùƒ ØªØ¹ÙŠÙ‘Ù† Ø¨ÙŠÙ‡ ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ø¬Ø¯ÙŠØ¯Ø©',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(26),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryDark.withOpacity(0.10),
+                              blurRadius: 40,
+                              offset: const Offset(0, 16),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomTextField(
+                              label: 'Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ',
+                              hintText: 'name@example.com',
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.envelopeSimple,
+                              ),
+                              validator: AppValidators.validateEmail,
+                            ),
+                            const SizedBox(height: 24),
+                            CustomButton(
+                              text: _cooldownSeconds > 0
+                                  ? 'Ø§Ø¶ØºØ· ØªØ§Ù†ÙŠ Ø¨Ø¹Ø¯ $_cooldownSeconds Ø«Ø§Ù†ÙŠØ©'
+                                  : 'Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ù„ÙŠÙ†Ùƒ',
+                              isLoading: _isLoading,
+                              onPressed: _cooldownSeconds > 0 ? null : _onSend,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\presentation\screens\home_screen.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authNotifierProvider).value;
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Ø£Ù‡Ù„Ø§Ù‹ ÙŠØ§ ${(user?.displayName ?? '').isNotEmpty ? user!.displayName : "ØµØ¯ÙŠÙ‚ÙŠ"} ðŸ‘‹',
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.logout_rounded),
+              tooltip: 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬',
+              onPressed: () {
+                ref.read(authNotifierProvider.notifier).logout();
+              },
+            ),
+          ],
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.check_circle_outline_rounded,
+                  size: 70, color: Colors.green),
+              const SizedBox(height: 16),
+              Text(
+                'Ø£Ù†Øª Ù…Ø³Ø¬Ù„ ÙƒÙ€: ${user?.email ?? ''}',
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Ø¬Ø§Ù‡Ø² Ù„Ù„Ø®Ø·ÙˆØ© Ø§Ù„Ù‚Ø§Ø¯Ù…Ø©: Ù…ÙŠØ²Ø© Ø§Ù„Ø£Ù…Ø§ÙƒÙ† ÙˆØ§Ù„Ø®Ø±ÙŠØ·Ø©! ðŸ—ºï¸',
+                style: TextStyle(color: Colors.grey),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\presentation\screens\reset_password_screen.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/errors/auth_error_handler.dart';
+import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/custom_text_field.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+import '../providers/auth_provider.dart';
+
+class ResetPasswordScreen extends ConsumerStatefulWidget {
+  const ResetPasswordScreen({super.key});
+
+  @override
+  ConsumerState<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
+}
+
+class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.dangerBg,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.dangerLine),
+        ),
+        margin: const EdgeInsets.all(16),
+        content: Row(
+          children: [
+            PhosphorIcon(
+              PhosphorIconsFill.warningCircle,
+              color: AppColors.danger,
+              size: 24,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  Future<void> _onSave() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .updatePassword(_passwordController.text);
+      if (!mounted) return;
+      ref.read(passwordRecoveryProvider.notifier).state = false;
+      await ref.read(authNotifierProvider.notifier).checkCurrentUser();
+    } catch (e) {
+      if (!mounted) return;
+      _showError(AuthErrorHandler.getFriendlyErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Image.asset(
+                          'assets/images/gawwak-logo-mark-color-1024.png',
+                          width: 96,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Center(
+                        child: Text(
+                          'ÙƒÙ„Ù…Ø© Ù…Ø±ÙˆØ± Ø¬Ø¯ÙŠØ¯Ø©',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Center(
+                        child: Text(
+                          'Ø§ÙƒØªØ¨ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø¬Ø¯ÙŠØ¯Ø© ÙˆØ£ÙƒØ¯Ù‡Ø§',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(26),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryDark.withOpacity(0.10),
+                              blurRadius: 40,
+                              offset: const Offset(0, 16),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomTextField(
+                              label: 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø¬Ø¯ÙŠØ¯Ø©',
+                              hintText: 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢',
+                              controller: _passwordController,
+                              isPassword: true,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.lockKey,
+                              ),
+                              validator: AppValidators.validateSignUpPassword,
+                            ),
+                            const SizedBox(height: 16),
+                            CustomTextField(
+                              label: 'ØªØ£ÙƒÙŠØ¯ ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±',
+                              hintText: 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢',
+                              controller: _confirmController,
+                              isPassword: true,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.lockKey,
+                              ),
+                              validator: (value) {
+                                if (value != _passwordController.text) {
+                                  return 'ÙƒÙ„Ù…ØªØ§ Ø§Ù„Ù…Ø±ÙˆØ± ØºÙŠØ± Ù…ØªØ·Ø§Ø¨Ù‚ØªÙŠÙ†';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 24),
+                            CustomButton(
+                              text: 'Ø­ÙØ¸',
+                              isLoading: _isLoading,
+                              onPressed: _onSave,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\presentation\screens\sign_in_screen.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/custom_text_field.dart';
+import '../providers/auth_provider.dart';
+import 'sign_up_screen.dart';
+import '../../../../core/utils/validators.dart';
+import '../../../../core/errors/auth_error_handler.dart';
+import 'package:go_router/go_router.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+import '../../../../core/router/app_router.dart';
+
+class SignInScreen extends ConsumerStatefulWidget {
+  const SignInScreen({super.key});
+
+  @override
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  void _showAuthError(Object error) {
+    final friendlyMessage = AuthErrorHandler.getFriendlyErrorMessage(error);
+
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.dangerBg,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.dangerLine),
+        ),
+        margin: const EdgeInsets.all(16),
+        content: Row(
+          children: [
+            PhosphorIcon(
+              PhosphorIconsFill.warningCircle,
+              color: AppColors.danger,
+              size: 24,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                friendlyMessage,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _onLogin() {
+    if (_formKey.currentState!.validate()) {
+      ref
+          .read(authNotifierProvider.notifier)
+          .login(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authNotifierProvider);
+
+    ref.listen(authNotifierProvider, (previous, next) {
+      next.whenOrNull(
+        error: (error, _) {
+          _showAuthError(error);
+        },
+      );
+    });
+
+    authState.whenOrNull(
+      error: (error, _) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _showAuthError(error);
+          }
+        });
+      },
+    );
+
+    final isLoading = authState.isLoading;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 8),
+                      // Logo / Title
+                      Center(
+                        child: Image.asset(
+                          'assets/images/gawwak-logo-mark-color-1024.png',
+                          width: 118,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Center(
+                        child: Text(
+                          'Ø¬ÙˆÙ‘Ùƒ',
+                          style: TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Center(
+                        child: Text(
+                          'Ø³Ø¬Ù‘Ù„ Ø¯Ø®ÙˆÙ„Ùƒ ÙˆØ§ÙƒØªØ´Ù Ø§Ù„Ø£Ù…Ø§ÙƒÙ† Ø§Ù„Ù„ÙŠ Ø¹Ù„Ù‰ Ø¬ÙˆÙ‘Ùƒ',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(26),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryDark.withOpacity(0.10),
+                              blurRadius: 40,
+                              offset: const Offset(0, 16),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomTextField(
+                              label: 'Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ',
+                              hintText: 'name@example.com',
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.envelopeSimple,
+                              ),
+                              validator: AppValidators.validateEmail,
+                            ),
+                            const SizedBox(height: 16),
+                            CustomTextField(
+                              label: 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±',
+                              hintText: 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢',
+                              controller: _passwordController,
+                              isPassword: true,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.lockKey,
+                              ),
+                              validator: AppValidators.validateLoginPassword,
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton(
+                                onPressed: () =>
+                                    context.go(AppRoutes.forgotPassword),
+                                child: const Text(
+                                  'Ù†Ø³ÙŠØª ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±ØŸ',
+                                  style: TextStyle(
+                                    color: AppColors.primaryDark,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            CustomButton(
+                              text: 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„',
+                              isLoading: isLoading,
+                              onPressed: _onLogin,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'Ù„Ø³Ù‡ Ù…Ø¹Ù†Ø¯ÙƒØ´ Ø­Ø³Ø§Ø¨ØŸ',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.go(AppRoutes.signUp),
+
+                            child: const Text(
+                              'Ø¥Ù†Ø´Ø§Ø¡ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÙŠØ¯',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+=== FILE: D:\gawwak_app\lib\features\auth\presentation\screens\sign_up_screen.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gawwak_app/features/auth/presentation/screens/sign_in_screen.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/custom_text_field.dart';
+import '../providers/auth_provider.dart';
+import '../../../../core/utils/validators.dart';
+import '../../../../core/errors/auth_error_handler.dart';
+import 'package:go_router/go_router.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
+import '../../../../core/router/app_router.dart';
+
+class SignUpScreen extends ConsumerStatefulWidget {
+  const SignUpScreen({super.key});
+
+  @override
+  ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends ConsumerState<SignUpScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _onSignUp() {
+    if (_formKey.currentState!.validate()) {
+      ref
+          .read(authNotifierProvider.notifier)
+          .signUp(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+            displayName: _nameController.text.trim(),
+          );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authState = ref.watch(authNotifierProvider);
+
+    // Ù…ØªØ§Ø¨Ø¹Ø© Ø§Ù„Ø£Ø®Ø·Ø§Ø¡ ÙˆØ¹Ø±Ø¶ Ø±Ø³Ø§Ù„Ø© ÙˆØ§Ø¶Ø­Ø© ÙˆØ´ÙŠÙƒ
+    ref.listen(authNotifierProvider, (previous, next) {
+      next.whenOrNull(
+        error: (error, _) {
+          final friendlyMessage = AuthErrorHandler.getFriendlyErrorMessage(
+            error,
+          );
+
+          ScaffoldMessenger.of(context).clearSnackBars(); // Ù…Ø³Ø­ Ø£ÙŠ ØªÙ†Ø¨ÙŠÙ‡ Ù‚Ø¯ÙŠÙ…
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              behavior:
+                  SnackBarBehavior.floating, // ÙŠØ®Ù„ÙŠÙ‡ Ø¹Ø§Ø¦Ù… ÙˆÙ…Ø´ Ù„Ø§Ø²Ù‚ ÙÙŠ Ø§Ù„Ø­ÙˆØ§Ù
+              backgroundColor: AppColors.dangerBg,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: AppColors.dangerLine),
+              ),
+              margin: const EdgeInsets.all(16),
+              content: Row(
+                children: [
+                  PhosphorIcon(
+                    PhosphorIconsFill.warningCircle,
+                    color: AppColors.danger,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      friendlyMessage,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    });
+
+    final isLoading = authState.isLoading;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Image.asset(
+                          'assets/images/gawwak-logo-mark-color-1024.png',
+                          width: 96,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Center(
+                        child: Text(
+                          'Ø§Ù†Ø¶Ù… Ù„Ù…Ø¬ØªÙ…Ø¹ Ø¬ÙŽÙˆÙŽÙ‘Ùƒ ',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Center(
+                        child: Text(
+                          'Ø§ÙƒØªØ´Ù Ø£Ù…Ø§ÙƒÙ† Ø§Ù„Ù…Ø°Ø§ÙƒØ±Ø© ÙˆØ§Ù„Ø¹Ù…Ù„ ÙˆØ´Ø§Ø±Ùƒ ØªÙ‚ÙŠÙŠÙ…Ùƒ Ø§Ù„Ø­Ù‚ÙŠÙ‚ÙŠ',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(26),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryDark.withOpacity(0.10),
+                              blurRadius: 40,
+                              offset: const Offset(0, 16),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomTextField(
+                              label: 'Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„ÙƒØ§Ù…Ù„',
+                              hintText: 'Ù…Ø«Ø§Ù„: Ø£Ø­Ù…Ø¯ Ù…Ø­Ù…Ø¯',
+                              controller: _nameController,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.user,
+                              ),
+                              validator: AppValidators.validateName,
+                            ),
+                            const SizedBox(height: 16),
+                            CustomTextField(
+                              label: 'Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ',
+                              hintText: 'name@example.com',
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.envelopeSimple,
+                              ),
+                              validator: AppValidators.validateEmail,
+                            ),
+                            const SizedBox(height: 16),
+                            CustomTextField(
+                              label: 'ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±',
+                              hintText: 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢',
+                              controller: _passwordController,
+                              isPassword: true,
+                              prefixIcon: PhosphorIcon(
+                                PhosphorIconsRegular.lockKey,
+                              ),
+                              validator: AppValidators.validateSignUpPassword,
+                            ),
+                            const SizedBox(height: 24),
+                            CustomButton(
+                              text: 'Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ø­Ø³Ø§Ø¨',
+                              isLoading: isLoading,
+                              onPressed: _onSignUp,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'Ø¹Ù†Ø¯Ùƒ Ø­Ø³Ø§Ø¨ØŸ',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.go(AppRoutes.signIn),
+                            child: const Text(
+                              'Ø³Ø¬Ù„ Ø¯Ø®ÙˆÙ„ ',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
