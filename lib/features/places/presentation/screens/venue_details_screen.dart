@@ -29,6 +29,10 @@ class VenueDetailsScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: AppColors.canvas,
         body: venueState.when(
+          // بعد حفظ تقييم بنعمل تحديث للصفحة. السطر ده بيخلي الأرقام
+          // القديمة تفضل معروضة لحد ما الجديدة توصل، بدل ما الصفحة تفضى
+          // وتستنى التحميل من الأول.
+          skipLoadingOnRefresh: true,
           loading: () => const Center(
             child: CircularProgressIndicator(color: AppColors.primary),
           ),
@@ -167,9 +171,12 @@ class _DetailsBody extends ConsumerWidget {
                   // بعد الحفظ بنحدّث الصفحة والقوايم عشان الأرقام الجديدة تظهر فورًا.
                   onSaved: () {
                     ref.invalidate(venueDetailsProvider(venue.id));
-                    ref.invalidate(venuesNotifierProvider);
                     ref.invalidate(allVenuesProvider);
                     ref.invalidate(venueCommentsProvider(venue.id));
+                    // القايمة بنعملها تحديث بدل invalidate: الـinvalidate بيعمل
+                    // notifier جديد، والجديد بيرجع من غير بحث ولا فلتر،
+                    // فالشيب اللي المستخدم مختاره يفضل مختار والنتايج ترجع كلها.
+                    ref.read(venuesNotifierProvider.notifier).load();
                   },
                 ),
               ),

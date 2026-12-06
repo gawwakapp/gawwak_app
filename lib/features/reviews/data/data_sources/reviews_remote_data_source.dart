@@ -5,7 +5,8 @@ import '../../domain/entities/venue_review.dart';
 
 /// كل الكلام مع Supabase بتاع التقييمات بيتكتب هنا وبس.
 abstract class ReviewsRemoteDataSource {
-  /// بيكتب التقييم في جدول reviews، ولو المستخدم قيّم المكان قبل كده بيحدّثه.
+  /// بيكتب التقييم في جدول reviews في طلب واحد،
+  /// ولو المستخدم قيّم المكان قبل كده بيتحدّث تقييمه القديم.
   Future<void> submitReview(VenueReviewDraft review);
 
   /// صف تقييم المستخدم الحالي للمكان، أو null.
@@ -22,25 +23,14 @@ class ReviewsRemoteDataSourceImpl implements ReviewsRemoteDataSource {
 
   @override
   Future<void> submitReview(VenueReviewDraft review) async {
-    // بنشوف الأول: في تقييم قديم لنفس المستخدم على نفس المكان؟
-    // لو فيه بنحدّثه بدل ما نضيف واحد جديد، عشان مفيش تقييمين لنفس الشخص.
-    final existing = await supabaseClient
+    // طلب واحد بدل قراءة وبعدها كتابة:
+    // upsert = إضافة، ولو فيه صف بنفس (venue_id, user_id) بيتحوّل تحديث.
+    // ده بيمنع التكرار لما المستخدم يدوس مرتين أو الشبكة تقطع في النص،
+    // وبيمنع إن تقييمين لنفس الشخص يتحسبوا مرتين في المتوسطات.
+    // الشرط: الـunique constraint على (venue_id, user_id) يكون موجود في الداتابيز.
+    await supabaseClient
         .from(SupabaseTables.reviews)
-        .select('id')
-        .eq('venue_id', review.venueId)
-        .eq('user_id', review.userId)
-        .limit(1);
-
-    if (existing.isEmpty) {
-      await supabaseClient
-          .from(SupabaseTables.reviews)
-          .insert(review.toMap());
-    } else {
-      await supabaseClient
-          .from(SupabaseTables.reviews)
-          .update(review.toMap())
-          .eq('id', existing.first['id'] as String);
-    }
+        .upsert(review.toMap(), onConflict: 'venue_id,user_id');
   }
 
   @override

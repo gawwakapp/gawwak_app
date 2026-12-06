@@ -129,6 +129,9 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
       if (file == null) return;
 
       final bytes = await file.readAsBytes();
+      // المستخدم ممكن يكون رجع من المعرض على شاشة تانية، فبنفحص قبل setState.
+      if (!mounted) return;
+
       var extension = file.name.split('.').last.toLowerCase();
       if (extension == 'jpeg') extension = 'jpg';
       if (!['jpg', 'png', 'webp'].contains(extension)) extension = 'jpg';
@@ -137,6 +140,7 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
         _image = PickedVenueImage(bytes: bytes, extension: extension);
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() => _error = 'مقدرناش نفتح الصورة، جرّب تاني');
     }
   }

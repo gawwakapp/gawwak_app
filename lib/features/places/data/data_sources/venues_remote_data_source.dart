@@ -51,7 +51,9 @@ class VenuesRemoteDataSourceImpl implements VenuesRemoteDataSource {
 
     // لو اللي اتكتب هو اسم النوع نفسه (كافيه / مكتبة / ورك سبيس)،
     // بنجيب كل أماكن النوع ده حتى لو الاسم مش فيه الكلمة.
-    if (searchType != null && searchType.isNotEmpty) {
+    // بس لو نفس النوع متختار من الشريحة أصلاً، الشرط موجود فوق في
+    // query.eq('venue_type')، فمش بنكرره تاني في الـor.
+    if (searchType != null && searchType.isNotEmpty && searchType != type) {
       filters.add('venue_type.eq.$searchType');
     }
 

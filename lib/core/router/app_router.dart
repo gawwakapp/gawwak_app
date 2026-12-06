@@ -5,14 +5,15 @@ import 'package:gawwak_app/features/places/presentation/screens/all_venues_scree
 import 'package:gawwak_app/features/places/presentation/screens/venue_details_screen.dart';
 import 'package:gawwak_app/features/places/presentation/screens/venues_map_screen.dart';
 import 'package:gawwak_app/features/places/presentation/screens/venues_screen.dart';
+import 'package:gawwak_app/features/auth/presentation/screens/check_email_screen.dart';
 import 'package:gawwak_app/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'main_shell.dart';
+import 'package:gawwak_app/features/profile/presentation/screens/profile_screen.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -22,12 +23,18 @@ class AppRoutes {
   static const map = '/map';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
+  static const checkEmail = '/check-email';
+  static const profile = '/profile';
   static const allVenues = '/all-venues';
   static const addPlace = '/add-place';
   static const venueDetailsPath = '/venues/:id';
 
   /// رابط صفحة المكان الواحد.
   static String venueDetails(String id) => '/venues/$id';
+
+  /// رابط شاشة "شوف إيميلك" ومعاه الإيميل اللي بعتنا عليه.
+  static String checkEmailWith(String email) =>
+      '$checkEmail?email=${Uri.encodeQueryComponent(email)}';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -35,14 +42,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(authNotifierProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
-  final sub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-    debugPrint('AUTH EVENT: ${data.event}');
-    if (data.event == AuthChangeEvent.passwordRecovery) {
-      ref.read(passwordRecoveryProvider.notifier).state = true;
-      refresh.value++;
-    }
-  });
-  ref.onDispose(sub.cancel);
+  // ملاحظة: الاشتراك في أحداث الـ auth نفسه بقى جوه AuthNotifier،
+  // عشان يبدأ بدري مع بداية التطبيق مش مع أول بناء للواجهة.
 
   return GoRouter(
     initialLocation: AppRoutes.signIn,
@@ -63,7 +64,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final inAuthPages =
           location == AppRoutes.signIn ||
           location == AppRoutes.signUp ||
-          location == AppRoutes.forgotPassword;
+          location == AppRoutes.forgotPassword ||
+          location == AppRoutes.checkEmail;
 
       if (!loggedIn && !inAuthPages) return AppRoutes.signIn;
       if (loggedIn && inAuthPages) return AppRoutes.home;
@@ -86,7 +88,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.resetPassword,
         builder: (context, state) => const ResetPasswordScreen(),
       ),
-      // الشاشات الرئيسية جوه إطار فيه الشريط اللي تحت (الرئيسية / الخريطة).
+      // شاشة "شوف إيميلك": بتتفتح بعد التسجيل لما الحساب يستنى تأكيد الإيميل.
+      GoRoute(
+        path: AppRoutes.checkEmail,
+        builder: (context, state) => CheckEmailScreen(
+          email: state.uri.queryParameters['email'] ?? '',
+        ),
+      ),
+      // الشاشات الرئيسية جوه إطار فيه الشريط اللي تحت (الرئيسية / الخريطة / حسابي).
       // أي صفحة برا الإطار ده (تفاصيل المكان، إضافة مكان، كل الأماكن)
       // بتتفتح فوقه على الشاشة كلها من غير الشريط.
       StatefulShellRoute.indexedStack(
@@ -106,6 +115,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.map,
                 builder: (context, state) => const VenuesMapScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),

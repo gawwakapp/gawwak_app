@@ -1,4 +1,7 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/auth_change.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../data_sources/auth_remote_data_source.dart';
 
@@ -6,8 +9,18 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
   AuthRepositoryImpl(this.remoteDataSource);
 
+  /// تحويل بيانات Supabase لـ AppUser في مكان واحد،
+  /// عشان الشكل يبقى واحد سواء جت من session أو من response.
+  AppUser _userFromUser(User user) {
+    return AppUser(
+      id: user.id,
+      email: user.email ?? '',
+      displayName: user.userMetadata?['display_name'] ?? '',
+    );
+  }
+
   @override
-  Future<AppUser> signUpWithEmail({
+  Future<AppUser?> signUpWithEmail({
     required String email,
     required String password,
     required String displayName,
@@ -25,11 +38,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
     if (response.user == null) throw Exception('User is null');
 
-    return AppUser(
-      id: response.user!.id,
-      email: response.user!.email ?? '',
-      displayName: response.user!.userMetadata?['display_name'] ?? '',
-    );
+    // أهم سطر في التسجيل: لو مفيش session، يبقى الحساب مستني تأكيد الإيميل.
+    // مش بنرجّع AppUser عشان محدش يفتكر إنه مسجل دخول،
+    // وأول طلب محمي مايرجعش 401 من غير ما نفهم ليه.
+    final session = response.session;
+    if (session == null) return null;
+
+    return _userFromUser(session.user);
   }
 
   @override
@@ -43,12 +58,10 @@ class AuthRepositoryImpl implements AuthRepository {
     );
 
     if (response.user == null) throw Exception('User is null');
+    // نفس الفحص: مفيش session = مفيش دخول حقيقي.
+    if (response.session == null) throw Exception('No session');
 
-    return AppUser(
-      id: response.user!.id,
-      email: response.user!.email ?? '',
-      displayName: response.user!.userMetadata?['display_name'] ?? '',
-    );
+    return _userFromUser(response.session!.user);
   }
 
   @override
@@ -69,10 +82,22 @@ class AuthRepositoryImpl implements AuthRepository {
     final session = remoteDataSource.currentUserSession;
     if (session == null) return null;
 
-    return AppUser(
-      id: session.user.id,
-      email: session.user.email ?? '',
-      displayName: session.user.userMetadata?['display_name'] ?? '',
-    );
+    return _userFromUser(session.user);
+  }
+
+  @override
+  Stream<AuthChange> watchAuthChanges() {
+    return remoteDataSource.authStateChanges.map((state) {
+      final session = state.session;
+      return AuthChange(
+        user: session == null ? null : _userFromUser(session.user),
+        isPasswordRecovery: state.event == AuthChangeEvent.passwordRecovery,
+      );
+    });
+  }
+
+  @override
+  Future<void> resendConfirmationEmail(String email) async {
+    await remoteDataSource.resendConfirmationEmail(email);
   }
 }

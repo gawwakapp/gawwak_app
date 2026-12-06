@@ -4,6 +4,8 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/nav_layout.dart';
+import '../constants/app_typography.dart';
+import '../constants/app_strings.dart';
 
 class _NavItem {
   final String label;
@@ -21,10 +23,22 @@ const _items = <_NavItem>[
     PhosphorIconsRegular.compass,
     PhosphorIconsFill.compass,
   ),
+  _NavItem(
+    AppStrings.profileTab,
+    PhosphorIconsRegular.user,
+    PhosphorIconsFill.user,
+  ),
 ];
 
-/// عرض كل تاب. الشريط بيبقى بعرض التابات بس، فالخريطة بتفضل شغالة يمينه وشماله.
-const double _tabWidth = 104;
+/// أقصى عرض للتاب (ده اللي كان ثابت قبل ما نضيف التالت).
+/// الشريط بيبقى بعرض التابات بس، فالخريطة بتفضل شغالة يمينه وشماله.
+const double _maxTabWidth = 104;
+
+/// أقل عرض للتاب، عشان الاسم يفضل مقروء على الشاشات الضيقة.
+const double _minTabWidth = 72;
+
+/// المسافة اللي بنسيبها على جنب الشريط في الحساب.
+const double _barSideMargin = 24;
 
 /// الإطار اللي حوالين الشاشات الرئيسية.
 /// المحتوى بيترسم ورا الشريط على الشاشة كلها (extendBody)، والشريط كبسولة عايمة
@@ -36,6 +50,12 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // عرض التاب بيتحسب من عرض الشاشة: على الشاشات الواسعة ١٠٤ زي الأول،
+    // وعلى الضيقة بيصغر بدل ما الشريط يطلع بره الشاشة.
+    final available = MediaQuery.sizeOf(context).width - _barSideMargin * 2;
+    final tabWidth =
+        (available / _items.length).clamp(_minTabWidth, _maxTabWidth).toDouble();
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -69,7 +89,7 @@ class MainShell extends StatelessWidget {
                   children: [
                     for (var i = 0; i < _items.length; i++)
                       SizedBox(
-                        width: _tabWidth,
+                        width: tabWidth,
                         height: kFloatingNavHeight - 12,
                         child: _NavButton(
                           item: _items[i],
@@ -135,11 +155,9 @@ class _NavButton extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 item.label,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  color: color,
-                ),
+                style: selected
+                    ? AppTypography.navLabelActive
+                    : AppTypography.navLabel,
               ),
             ],
           ),
@@ -148,3 +166,5 @@ class _NavButton extends StatelessWidget {
     );
   }
 }
+
+

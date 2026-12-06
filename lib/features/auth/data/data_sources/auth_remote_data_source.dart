@@ -1,6 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 abstract class AuthRemoteDataSource {
   Session? get currentUserSession;
+
+  /// كل أحداث الـ auth من Supabase (دخول، خروج، تجديد توكن، استعادة باسورد).
+  Stream<AuthState> get authStateChanges;
+
   Future<AuthResponse> signUpWithEmail({
     required String email,
     required String password,
@@ -11,8 +15,9 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
   Future<void> signOut();
-    Future<void> sendPasswordResetEmail(String email);
+  Future<void> sendPasswordResetEmail(String email);
   Future<void> updatePassword(String newPassword);
+  Future<void> resendConfirmationEmail(String email);
 }
 
 
@@ -22,6 +27,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Session? get currentUserSession => supabaseClient.auth.currentSession;
+
+  @override
+  Stream<AuthState> get authStateChanges =>
+      supabaseClient.auth.onAuthStateChange;
 
   @override
   Future<AuthResponse> signUpWithEmail({
@@ -62,5 +71,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> updatePassword(String newPassword) async {
     await supabaseClient.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
+  @override
+  Future<void> resendConfirmationEmail(String email) async {
+    // نوع الرسالة signup = نفس إيميل تأكيد الحساب اللي بيتبعت أول مرة.
+    await supabaseClient.auth.resend(type: OtpType.signup, email: email);
   }
 }

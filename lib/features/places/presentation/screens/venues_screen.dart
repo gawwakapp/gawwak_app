@@ -29,8 +29,6 @@ class _VenuesScreenState extends ConsumerState<VenuesScreen> {
   Timer? _debounce;
   String? _selectedType;
 
-  static const _types = ['cafe', 'library', 'workspace'];
-
   @override
   void dispose() {
     _debounce?.cancel();
@@ -57,6 +55,10 @@ class _VenuesScreenState extends ConsumerState<VenuesScreen> {
   }
 
   void _clearFilters() {
+    // مهم: بنلغي الـdebounce المستني، وإلا لو المستخدم كتب حاجة ودوس
+    // "شيل الفلتر" قبل الـ400 مللي ثانية، الطلب القديم بيتبعت بعد المسح
+    // وبيرجّع نتيجة البحث اللي المفروض اتشالت.
+    _debounce?.cancel();
     _searchController.clear();
     setState(() => _selectedType = null);
     ref.read(venuesNotifierProvider.notifier).clearFilters();
@@ -136,6 +138,9 @@ class _VenuesScreenState extends ConsumerState<VenuesScreen> {
                           final added = await context.push<bool>(
                             AppRoutes.addPlace,
                           );
+                          // بعد أي await لازم نتأكد إن الشاشة لسه موجودة،
+                          // وإلا ref/setState بيتنفذوا على شاشة اتقفلت.
+                          if (!mounted) return;
                           if (added == true) {
                             ref.invalidate(allVenuesProvider);
                             await ref
@@ -146,13 +151,6 @@ class _VenuesScreenState extends ConsumerState<VenuesScreen> {
                       ),
                       const SizedBox(width: 8),
                     ],
-                    _CircleIconButton(
-                      icon: PhosphorIconsRegular.signOut,
-                      tooltip: 'تسجيل الخروج',
-                      onTap: () {
-                        ref.read(authNotifierProvider.notifier).logout();
-                      },
-                    ),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -206,11 +204,12 @@ class _VenuesScreenState extends ConsumerState<VenuesScreen> {
                         selected: _selectedType == null,
                         onTap: () => _selectType(null),
                       ),
-                      for (final type in _types)
+                      // الأنواع من venue_type_meta بس، مفيش ليستة تانية هنا.
+                      for (final meta in venueTypes)
                         _TypeChip(
-                          label: venueTypeLabel(type),
-                          selected: _selectedType == type,
-                          onTap: () => _selectType(type),
+                          label: meta.label,
+                          selected: _selectedType == meta.value,
+                          onTap: () => _selectType(meta.value),
                         ),
                     ],
                   ),

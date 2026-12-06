@@ -39,6 +39,9 @@ class _VenueCommentsSectionState extends ConsumerState<VenueCommentsSection> {
         ),
         const SizedBox(height: 10),
         commentsState.when(
+          // بعد حفظ تقييم القسم بيتحدّث؛ بنسيب الآراء القديمة معروضة
+          // لحد ما الجديدة توصل بدل ما القسم يفضى ويستنى.
+          skipLoadingOnRefresh: true,
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: 18),
             child: Center(

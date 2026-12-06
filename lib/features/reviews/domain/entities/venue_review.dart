@@ -31,8 +31,8 @@ class VenueReviewDraft {
       'quietness': quietness,
       'wifi': wifi,
       'outlets': outlets,
-      // بنكتب وقت التعديل بنفسنا في الإضافة والتحديث، من غير ما نعتمد على trigger.
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
+      // updated_at مش بنبعته: الداتابيز هي اللي بتكتبه من ساعتها (trigger)،
+      // عشان الوقت يبقى وقت السيرفر مش وقت الموبايل لو ساعته غلط.
       // المفتاح مش بيتبعت خالص لو comment = null، فالتحديث مبيمسحش التعليق القديم.
       if (text != null) 'comment': text.isEmpty ? null : text,
     };

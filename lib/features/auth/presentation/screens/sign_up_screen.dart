@@ -32,15 +32,23 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     super.dispose();
   }
 
-  void _onSignUp() {
-    if (_formKey.currentState!.validate()) {
-      ref
-          .read(authNotifierProvider.notifier)
-          .signUp(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            displayName: _nameController.text.trim(),
-          );
+  Future<void> _onSignUp() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final email = _emailController.text.trim();
+    final loggedIn = await ref.read(authNotifierProvider.notifier).signUp(
+          email: email,
+          password: _passwordController.text,
+          displayName: _nameController.text.trim(),
+        );
+
+    if (!mounted) return;
+
+    // لو الحساب اتعمل بس مستني تأكيد الإيميل، بنوديه لشاشة "شوف إيميلك".
+    // لو دخل على طول (تأكيد الإيميل مقفول في Supabase) الراوتر بيوديه للهوم لوحده.
+    // ولو فيه خطأ مفيش hasValue، فمش بننقل، والسنيك بار بيشرح اللي حصل.
+    if (!loggedIn && ref.read(authNotifierProvider).hasValue) {
+      context.go(AppRoutes.checkEmailWith(email));
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
 
 void main() async {
   // 1. التأكد من تهيئة الـ Widgets قبل أي كود خارجي
@@ -13,10 +14,18 @@ void main() async {
     anonKey: 'sb_publishable_LMYpsKBSpj8hF0vDM8j1DQ_pUl20pWd',
   );
 
-  // 3. تشغيل التطبيق مع Riverpod
+  // 3. بنعمل الـ container بإيدينا ونقرا AuthNotifier قبل ما نبني أي واجهة،
+  // عشان نبدأ نسمع أحداث تسجيل الدخول بدري. لو التطبيق اتفتح من لينك
+  // "نسيت كلمة المرور" وهو مقفول، الحدث بييجي بدري جداً، ولو استنيناه
+  // لبعد أول إطار في الشاشة ممكن نفوّته ويروح للهوم بدل شاشة الباسورد.
+  final container = ProviderContainer();
+  container.read(authNotifierProvider);
+
+  // 4. تشغيل التطبيق بنفس الـ container
   runApp(
-    const ProviderScope(
-      child: GawwakApp(),
+    UncontrolledProviderScope(
+      container: container,
+      child: const GawwakApp(),
     ),
   );
 }
