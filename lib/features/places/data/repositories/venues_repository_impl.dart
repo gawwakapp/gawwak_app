@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/venue.dart';
+import '../../domain/entities/venue_hours.dart';
 import '../../domain/repositories/venues_repository.dart';
 import '../data_sources/venues_remote_data_source.dart';
 
@@ -27,9 +28,15 @@ class VenuesRepositoryImpl implements VenuesRepository {
         .whereType<String>()
         .toList();
     final scores = await _scoresOrEmpty(ids);
+    final hours = await _hoursOrEmpty(ids);
 
     return rows
-        .map((row) => _venueFromMap(row, scores[row['id'] as String?]))
+        .map((row) => _venueFromMap(
+              row,
+              scores.byVenue[row['id'] as String?],
+              hours[row['id'] as String?] ?? const [],
+              scoresUnavailable: scores.failed,
+            ))
         .toList();
   }
 
@@ -41,18 +48,45 @@ class VenuesRepositoryImpl implements VenuesRepository {
     }
 
     final scores = await _scoresOrEmpty([id]);
-    return _venueFromMap(row, scores[id]);
+    final hours = await _hoursOrEmpty([id]);
+    return _venueFromMap(
+      row,
+      scores.byVenue[id],
+      hours[id] ?? const [],
+      scoresUnavailable: scores.failed,
+    );
   }
 
   /// المتوسطات مش أساسية لعرض القايمة، فلو الـ View مش موجود أو فشل
   /// القايمة بتظهر عادي من غير أرقام بدل ما الشاشة كلها تضرب.
-  Future<Map<String, Map<String, dynamic>>> _scoresOrEmpty(
+  /// بس بنرجّع معاها [failed] عشان الشاشة تفرّق بين "الطلب فشل"
+  /// و"المكان لسه مفيش عليه تقييمات"، بدل ما الاتنين يبقوا نفس الشكل.
+  Future<({Map<String, Map<String, dynamic>> byVenue, bool failed})>
+      _scoresOrEmpty(List<String> venueIds) async {
+    try {
+      final scores = await remoteDataSource.fetchScores(venueIds);
+      return (byVenue: scores, failed: false);
+    } catch (e) {
+      debugPrint('Scores unavailable: $e');
+      return (byVenue: <String, Map<String, dynamic>>{}, failed: true);
+    }
+  }
+
+  /// نفس الفكرة للمواعيد: لو الطلب فشل، الأماكن بتظهر من غير بادج
+  /// بدل ما الشاشة تضرب.
+  Future<Map<String, List<VenueHours>>> _hoursOrEmpty(
     List<String> venueIds,
   ) async {
     try {
-      return await remoteDataSource.fetchScores(venueIds);
+      final rows = await remoteDataSource.fetchHours(venueIds);
+      return rows.map(
+        (venueId, list) => MapEntry(
+          venueId,
+          list.map(VenueHours.fromJson).toList(),
+        ),
+      );
     } catch (e) {
-      debugPrint('Scores unavailable: $e');
+      debugPrint('Hours unavailable: $e');
       return {};
     }
   }
@@ -60,7 +94,9 @@ class VenuesRepositoryImpl implements VenuesRepository {
   Venue _venueFromMap(
     Map<String, dynamic> map,
     Map<String, dynamic>? scoreRow,
-  ) {
+    List<VenueHours> hours, {
+    bool scoresUnavailable = false,
+  }) {
     return Venue(
       id: map['id'] as String,
       name: (map['name'] as String?) ?? '',
@@ -72,6 +108,8 @@ class VenuesRepositoryImpl implements VenuesRepository {
       workingHours: map['working_hours'] as String?,
       score: scoreRow == null ? null : _scoreFromMap(scoreRow),
       imageUrl: _primaryPhotoUrl(map['venue_photos']),
+      hours: hours,
+      scoresUnavailable: scoresUnavailable,
     );
   }
 
@@ -106,3 +144,5 @@ class VenuesRepositoryImpl implements VenuesRepository {
     );
   }
 }
+
+

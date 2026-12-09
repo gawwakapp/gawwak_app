@@ -51,9 +51,11 @@ class ReviewSheet extends ConsumerStatefulWidget {
 class _ReviewSheetState extends ConsumerState<ReviewSheet> {
   final _commentController = TextEditingController();
 
-  int _quietness = 3;
-  int _wifi = 3;
-  int _outlets = 3;
+  // التلات قيم بتبدأ null = المستخدم لسه ما اختارش.
+  // مش ٣، عشان ما ينفعش تقييم يتحفظ من غير ما هو يختار بنفسه.
+  int? _quietness;
+  int? _wifi;
+  int? _outlets;
 
   bool _isSubmitting = false;
   String? _error;
@@ -115,6 +117,16 @@ class _ReviewSheetState extends ConsumerState<ReviewSheet> {
   Future<void> _submit() async {
     // لحد ما نقرا تقييمه القديم مفيش حفظ، عشان مفيش حاجة تتكتب فوقه بالغلط.
     if (_loadingExisting) return;
+
+    // لازم يختار التلات حاجات بنفسه: مفيش حفظ بأرقام افتراضية.
+    final quietness = _quietness;
+    final wifi = _wifi;
+    final outlets = _outlets;
+    if (quietness == null || wifi == null || outlets == null) {
+      setState(() => _error = 'اختار تقييمك في الهدوء والواي فاي والفيش الأول');
+      return;
+    }
+
     final user = ref.read(authNotifierProvider).value;
     if (user == null) {
       setState(() => _error = 'لازم تكون مسجل دخول عشان تقيّم');
@@ -129,9 +141,9 @@ class _ReviewSheetState extends ConsumerState<ReviewSheet> {
     final draft = VenueReviewDraft(
       venueId: widget.venueId,
       userId: user.id,
-      quietness: _quietness,
-      wifi: _wifi,
-      outlets: _outlets,
+      quietness: quietness,
+      wifi: wifi,
+      outlets: outlets,
       comment: _commentFor(_commentController.text),
     );
 
@@ -296,7 +308,9 @@ const Color _starIdle = Color(0xFFCBD2D9);
 class _RatingRow extends StatelessWidget {
   final IconData icon;
   final String label;
-  final int value;
+
+  /// null = لسه ما اختارش، فكل النجوم بتظهر فاضية.
+  final int? value;
   final ValueChanged<int> onChanged;
 
   const _RatingRow({
@@ -334,9 +348,11 @@ class _RatingRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 // النجمة بتتملي كلها بالأخضر لما تتختار، والباقي حدود رمادي فاتح.
                 child: Icon(
-                  i <= value ? Icons.star_rounded : Icons.star_outline_rounded,
+                  i <= (value ?? 0)
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
                   size: 28,
-                  color: i <= value ? AppColors.primary : _starIdle,
+                  color: i <= (value ?? 0) ? AppColors.primary : _starIdle,
                 ),
               ),
             ),
@@ -345,3 +361,4 @@ class _RatingRow extends StatelessWidget {
     );
   }
 }
+

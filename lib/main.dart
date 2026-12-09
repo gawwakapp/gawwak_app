@@ -14,14 +14,27 @@ void main() async {
     anonKey: 'sb_publishable_LMYpsKBSpj8hF0vDM8j1DQ_pUl20pWd',
   );
 
-  // 3. بنعمل الـ container بإيدينا ونقرا AuthNotifier قبل ما نبني أي واجهة،
+  // 3. لو التطبيق اتفتح من لينك "نسيت كلمة المرور"، اللينك نفسه بيبقى
+  // أول راوت للتطبيق (gawwak://reset-password#...&type=recovery)،
+  // فبنعلّم مسار الاستعادة من هنا بدري، قبل ما الـ session تتفتح
+  // وقبل أول تحويل للحارس.
+  final openedFromResetLink = WidgetsBinding
+      .instance
+      .platformDispatcher
+      .defaultRouteName
+      .contains('type=recovery');
+
+  // 4. بنعمل الـ container بإيدينا ونقرا AuthNotifier قبل ما نبني أي واجهة،
   // عشان نبدأ نسمع أحداث تسجيل الدخول بدري. لو التطبيق اتفتح من لينك
   // "نسيت كلمة المرور" وهو مقفول، الحدث بييجي بدري جداً، ولو استنيناه
   // لبعد أول إطار في الشاشة ممكن نفوّته ويروح للهوم بدل شاشة الباسورد.
   final container = ProviderContainer();
+  if (openedFromResetLink) {
+    container.read(passwordRecoveryProvider.notifier).state = true;
+  }
   container.read(authNotifierProvider);
 
-  // 4. تشغيل التطبيق بنفس الـ container
+  // 5. تشغيل التطبيق بنفس الـ container
   runApp(
     UncontrolledProviderScope(
       container: container,
@@ -29,3 +42,4 @@ void main() async {
     ),
   );
 }
+

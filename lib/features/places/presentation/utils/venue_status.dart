@@ -24,6 +24,13 @@ const Duration freshReviewWindow = Duration(hours: 6);
 VenueStatus venueStatus(Venue venue, {DateTime? now}) {
   final score = venue.score;
   final quietness = score?.quietness;
+
+  // طلب التقييمات نفسه فشل: منقولش "لسه مفيش تقييمات"،
+  // لأن ده مش كلام صحيح عن المكان، ده خطأ في الاتصال.
+  if (score == null && venue.scoresUnavailable) {
+    return const VenueStatus('مقدرناش نجيب التقييمات', VenueStatusTone.none);
+  }
+
   if (score == null || score.reviewsCount <= 0 || quietness == null) {
     return const VenueStatus('لسه مفيش تقييمات', VenueStatusTone.none);
   }
@@ -43,3 +50,5 @@ VenueStatus venueStatus(Venue venue, {DateTime? now}) {
   }
   return const VenueStatus('هدوء متوسط', VenueStatusTone.neutral);
 }
+
+

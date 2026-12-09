@@ -12,6 +12,7 @@ abstract class AddPlaceRemoteDataSource {
 class AddPlaceRemoteDataSourceImpl implements AddPlaceRemoteDataSource {
   static const String _adminsTable = 'admins';
   static const String _photosBucket = 'venue-photos';
+  static const String _hoursTable = 'venue_hours';
 
   final SupabaseClient supabaseClient;
 
@@ -52,8 +53,9 @@ class AddPlaceRemoteDataSourceImpl implements AddPlaceRemoteDataSource {
           .getPublicUrl(photoPath);
     }
 
-    // 2) المكان نفسه. لو فشل بنحاول نمسح الصورة اللي اترفعت.
-    final String venueId;
+    // 2) المكان نفسه، وبعده مواعيده. لو أي حاجة فيهم فشلت،
+    // بنمسح اللي اتعمل قبل كده عشان مايفضلش مكان ناقص.
+    String? createdVenueId;
     try {
       final rows = await supabaseClient
           .from(SupabaseTables.venues)
@@ -64,12 +66,32 @@ class AddPlaceRemoteDataSourceImpl implements AddPlaceRemoteDataSource {
             'latitude': draft.latitude,
             'longitude': draft.longitude,
             'description': draft.description,
-            'working_hours': draft.workingHours,
             'status': 'active',
           })
           .select('id');
-      venueId = rows.first['id'] as String;
+      createdVenueId = rows.first['id'] as String;
+
+      // 3) المواعيد محتاجة رقم المكان، فبتتحفظ بعده.
+      if (draft.hours.isNotEmpty) {
+        await supabaseClient.from(_hoursTable).insert([
+          for (final period in draft.hours)
+            {
+              'venue_id': createdVenueId,
+              'day_of_week': period.dayOfWeek,
+              'opens_at': _timeString(period.opensAt),
+              'closes_at': _timeString(period.closesAt),
+            },
+        ]);
+      }
     } catch (_) {
+      if (createdVenueId != null) {
+        try {
+          await supabaseClient
+              .from(SupabaseTables.venues)
+              .delete()
+              .eq('id', createdVenueId);
+        } catch (_) {}
+      }
       if (photoPath != null) {
         try {
           await supabaseClient.storage.from(_photosBucket).remove([photoPath]);
@@ -78,11 +100,11 @@ class AddPlaceRemoteDataSourceImpl implements AddPlaceRemoteDataSource {
       rethrow;
     }
 
-    // 3) ربط الصورة بالمكان في venue_photos.
+    // 4) ربط الصورة بالمكان في venue_photos.
     if (photoUrl != null) {
       try {
         await supabaseClient.from(SupabaseTables.venuePhotos).insert({
-          'venue_id': venueId,
+          'venue_id': createdVenueId,
           'photo_url': photoUrl,
           'is_primary': true,
         });
@@ -90,5 +112,12 @@ class AddPlaceRemoteDataSourceImpl implements AddPlaceRemoteDataSource {
         throw const VenuePhotoLinkException();
       }
     }
+  }
+
+  /// 540 → "09:00:00"، عشان عمود time في الداتابيز.
+  String _timeString(int minutes) {
+    final hours = (minutes ~/ 60).toString().padLeft(2, '0');
+    final mins = (minutes % 60).toString().padLeft(2, '0');
+    return '$hours:$mins:00';
   }
 }

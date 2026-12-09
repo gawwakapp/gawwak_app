@@ -9,6 +9,7 @@ import '../../../reviews/presentation/providers/reviews_provider.dart';
 import '../../../reviews/presentation/widgets/venue_comments_section.dart';
 import '../../../reviews/presentation/widgets/review_sheet.dart';
 import '../../domain/entities/venue.dart';
+import '../../domain/entities/venue_hours.dart';
 import '../providers/venues_provider.dart';
 import '../utils/open_in_maps.dart';
 import '../utils/venue_type_meta.dart';
@@ -100,7 +101,44 @@ class _DetailsBody extends ConsumerWidget {
                   ),
                 ],
               ),
-              if ((venue.workingHours ?? '').trim().isNotEmpty) ...[
+              // المواعيد من جدول venue_hours، وهو نفسه اللي البادج
+              // ("مفتوح / مقفول") بيتحسب منه، فالكلام والبادج ما يتناقضوش.
+              if (venue.hasHours) ...[
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: PhosphorIcon(
+                        PhosphorIconsRegular.clock,
+                        size: 17,
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final line in weeklyHoursLines(venue.hours))
+                            Text(
+                              line,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                height: 1.7,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ] else if ((venue.workingHours ?? '').trim().isNotEmpty) ...[
+                // مكان لسه مالوش مواعيد مسجلة في venue_hours: بنعرض النص
+                // القديم. ومفيش بادج بيظهر في الحالة دي، فمفيش حاجة تتناقض معاه.
                 const SizedBox(height: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,6 +223,10 @@ class _DetailsBody extends ConsumerWidget {
               const SizedBox(height: 10),
               if (hasScores)
                 _ScoresCard(score: score)
+              else if (venue.scoresUnavailable)
+                _ScoresErrorCard(
+                  onRetry: () => ref.invalidate(venueDetailsProvider(venue.id)),
+                )
               else
                 const _NoScoresCard(),
               const SizedBox(height: 22),
@@ -508,6 +550,63 @@ class _NoScoresCard extends StatelessWidget {
   }
 }
 
+/// لما طلب التقييمات نفسه يفشل: شكل مختلف عن "لسه مفيش تقييمات"،
+/// وزرار يجرّب تاني، عشان المستخدم يعرف إن المشكلة في الاتصال مش في المكان.
+class _ScoresErrorCard extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _ScoresErrorCard({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.dangerLine),
+      ),
+      child: Column(
+        children: [
+          PhosphorIcon(
+            PhosphorIconsRegular.warningCircle,
+            size: 40,
+            color: AppColors.danger,
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'مقدرناش نجيب تقييمات المكان دلوقتي',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'دي مشكلة في الاتصال، مش معناها إن المكان ملوش تقييمات',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              height: 1.6,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          CustomButton(
+            text: 'جرّب تاني',
+            isOutlined: true,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ErrorView extends StatelessWidget {
   final VoidCallback onRetry;
 
@@ -548,3 +647,4 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
+

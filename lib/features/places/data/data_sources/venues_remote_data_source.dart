@@ -15,6 +15,11 @@ abstract class VenuesRemoteDataSource {
   /// صفوف الـ View مفتاحة بـ venue_id عشان الدمج يبقى سريع.
   /// بنجيب الـ View للأماكن اللي هتتعرض بس.
   Future<Map<String, Map<String, dynamic>>> fetchScores(List<String> venueIds);
+
+    /// مواعيد العمل للأماكن اللي هتتعرض، مفتاحة بالـ venue id.
+  Future<Map<String, List<Map<String, dynamic>>>> fetchHours(
+    List<String> venueIds,
+  );
 }
 
 class VenuesRemoteDataSourceImpl implements VenuesRemoteDataSource {
@@ -128,6 +133,28 @@ class VenuesRemoteDataSourceImpl implements VenuesRemoteDataSource {
     return scores;
   }
 
+
+
+
+  @override
+  Future<Map<String, List<Map<String, dynamic>>>> fetchHours(
+    List<String> venueIds,
+  ) async {
+    if (venueIds.isEmpty) return {};
+
+    final rows = await supabaseClient
+        .from('venue_hours')
+        .select('venue_id, day_of_week, opens_at, closes_at')
+        .inFilter('venue_id', venueIds);
+
+    final hours = <String, List<Map<String, dynamic>>>{};
+    for (final row in rows) {
+      final venueId = row['venue_id'] as String?;
+      if (venueId == null) continue;
+      hours.putIfAbsent(venueId, () => []).add(row);
+    }
+    return hours;
+  }
   /// بنشيل الحروف اللي بتكسر فلتر الـ or في PostgREST،
   /// والـ % و _ لأنهم wildcards في ilike.
   String _cleanSearchTerm(String? search) {
@@ -137,4 +164,5 @@ class VenuesRemoteDataSourceImpl implements VenuesRemoteDataSource {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }
+
 }

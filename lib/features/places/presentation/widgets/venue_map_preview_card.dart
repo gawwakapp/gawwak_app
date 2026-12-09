@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
-
+import 'venue_open_badge.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../domain/entities/venue.dart';
 import '../utils/venue_status.dart';
@@ -80,30 +80,34 @@ class VenueMapPreviewCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: _toneColor(status.tone),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            status.text,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
                               color: _toneColor(status.tone),
+                              shape: BoxShape.circle,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              status.text,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: _toneColor(status.tone),
+                              ),
+                            ),
+                          ),
+                          if (venue.hasHours) ...[
+                            const SizedBox(width: 8),
+                            VenueOpenBadge(status: venue.openStatus),
+                          ],
+                        ],
+                      ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 14,

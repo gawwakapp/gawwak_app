@@ -1,5 +1,10 @@
 import 'dart:typed_data';
 
+/// فترة شغل واحدة قبل ما المكان يتحفظ.
+/// اليوم: 0 = الحد ... 6 = السبت.
+/// الأوقات بالدقايق من أول اليوم: 9:00 ص = 540، 11:00 م = 1380.
+typedef DraftPeriod = ({int dayOfWeek, int opensAt, int closesAt});
+
 /// صورة اتختارت من الجهاز ولسه متترفعتش.
 class PickedVenueImage {
   final Uint8List bytes;
@@ -31,7 +36,10 @@ class NewVenueDraft {
   final double latitude;
   final double longitude;
   final String? description;
-  final String? workingHours;
+
+  /// مواعيد العمل. فاضية لو الأدمن مدخلهاش، والمكان ساعتها
+  /// مالوش بادج «مفتوح».
+  final List<DraftPeriod> hours;
   final PickedVenueImage? image;
 
   const NewVenueDraft({
@@ -41,7 +49,7 @@ class NewVenueDraft {
     required this.latitude,
     required this.longitude,
     this.description,
-    this.workingHours,
+    this.hours = const [],
     this.image,
   });
 }

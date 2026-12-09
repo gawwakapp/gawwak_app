@@ -49,8 +49,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.signIn,
     refreshListenable: refresh,
     redirect: (context, state) {
+      final location = state.matchedLocation;
+
+      // مسار استعادة كلمة المرور بياخد الأولوية على أي تحويل تاني.
       if (ref.read(passwordRecoveryProvider)) {
-        return state.matchedLocation == AppRoutes.resetPassword
+        return location == AppRoutes.resetPassword
             ? null
             : AppRoutes.resetPassword;
       }
@@ -60,15 +63,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (auth.isLoading && !auth.hasValue) return null;
 
       final loggedIn = auth.value != null;
-      final location = state.matchedLocation;
+      // شاشة الباسورد الجديدة مسموحة قبل تسجيل الدخول: لينك الاستعادة
+      // بيوصل قبل ما الـ session تتفتح، ولو الحارس قفلها بيودّيه لشاشة الدخول.
       final inAuthPages =
           location == AppRoutes.signIn ||
           location == AppRoutes.signUp ||
           location == AppRoutes.forgotPassword ||
-          location == AppRoutes.checkEmail;
+          location == AppRoutes.checkEmail ||
+          location == AppRoutes.resetPassword;
 
       if (!loggedIn && !inAuthPages) return AppRoutes.signIn;
-      if (loggedIn && inAuthPages) return AppRoutes.home;
+      // بنطرد من شاشات الدخول بس، مش من شاشة الباسورد الجديدة،
+      // عشان الـ session اللي جاية من اللينك ما ترميهاش للهوم
+      // قبل ما مسار الاستعادة يتعلّم.
+      if (loggedIn && inAuthPages && location != AppRoutes.resetPassword) {
+        return AppRoutes.home;
+      }
       return null;
     },
     routes: [
@@ -148,3 +158,5 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+

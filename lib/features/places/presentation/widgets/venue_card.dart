@@ -5,7 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/time_ago.dart';
 import '../../domain/entities/venue.dart';
 import '../utils/venue_type_meta.dart';
-
+import 'venue_open_badge.dart';
 /// "آخر تحديث من ٣ ساعات"، محسوبة من وقت آخر تقييم.
 /// لو مفيش وقت (null) بترجع null والشاشة بتخفي السطر.
 String? lastUpdatedLabel(DateTime? lastReviewAt, {DateTime? now}) {
@@ -86,6 +86,10 @@ class VenueCard extends StatelessWidget {
                               ],
                             ),
                           ),
+                          if (venue.hasHours) ...[
+                            const SizedBox(width: 8),
+                            VenueOpenBadge(status: venue.openStatus),
+                          ],
                           const Spacer(),
                           if (studyScore != null)
                             Container(
@@ -221,7 +225,18 @@ class VenueCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ] else
+                      ] else if (venue.scoresUnavailable)
+                        // الطلب فشل: شكل مختلف عن "لسه مفيش تقييمات"،
+                        // عشان المستخدم ما يفتكرش إن المكان ملوش تقييمات.
+                        const Text(
+                          'مقدرناش نجيب التقييمات دلوقتي',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.danger,
+                          ),
+                        )
+                      else
                         const Text(
                           'لسه مفيش تقييمات — كن أول واحد يقيّم المكان',
                           style: TextStyle(
@@ -333,3 +348,4 @@ class _ScorePill extends StatelessWidget {
     );
   }
 }
+

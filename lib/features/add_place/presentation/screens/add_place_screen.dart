@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gawwak_app/features/places/presentation/widgets/hours_editor.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -101,10 +102,12 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _coordsController = TextEditingController();
-  final _hoursController = TextEditingController();
   final _descriptionController = TextEditingController();
 
   String _type = 'cafe';
+
+  /// المواعيد اللي المحرر بيرجعها. الافتراضي زي ما المحرر بيعرضه.
+  List<DraftPeriod> _hours = HoursEditor.defaultPeriods;
   PickedVenueImage? _image;
   bool _isSubmitting = false;
   String? _error;
@@ -114,7 +117,6 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
     _nameController.dispose();
     _addressController.dispose();
     _coordsController.dispose();
-    _hoursController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -166,7 +168,6 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
 
     final coords = _parseCoords(_coordsController.text.trim())!;
     final description = _descriptionController.text.trim();
-    final hours = _hoursController.text.trim();
 
     setState(() {
       _isSubmitting = true;
@@ -183,7 +184,7 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
             latitude: coords.$1,
             longitude: coords.$2,
             description: description.isEmpty ? null : description,
-            workingHours: hours.isEmpty ? null : hours,
+            hours: _hours,
             image: _image,
           ),
         );
@@ -319,11 +320,9 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
               style: TextStyle(fontSize: 11.5, color: AppColors.textTertiary),
             ),
           ),
-          _label('مواعيد العمل (اختياري)'),
-          TextFormField(
-            controller: _hoursController,
-            style: textStyle,
-            decoration: _decoration('08:00 AM - 12:00 AM'),
+          _label('مواعيد العمل'),
+          HoursEditor(
+            onChanged: (hours) => _hours = hours,
           ),
           _label('وصف (اختياري)'),
           TextFormField(
