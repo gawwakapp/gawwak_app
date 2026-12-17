@@ -155,7 +155,7 @@ class _HoursEditorState extends State<HoursEditor> {
               ),
               Switch(
                 value: _sameEveryDay,
-                activeColor: AppColors.primary,
+                activeThumbColor: AppColors.primary,
                 onChanged: _setSameEveryDay,
               ),
             ],
@@ -208,7 +208,7 @@ class _HoursEditorState extends State<HoursEditor> {
                           ),
                           Switch(
                             value: _byDay[day]!.open,
-                            activeColor: AppColors.primary,
+                            activeThumbColor: AppColors.primary,
                             onChanged: (value) {
                               setState(() => _byDay[day]!.open = value);
                               _emit();

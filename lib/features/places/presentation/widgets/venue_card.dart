@@ -3,6 +3,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/time_ago.dart';
+import '../../../crowd/presentation/widgets/crowd_now_chip.dart';
 import '../../domain/entities/venue.dart';
 import '../utils/venue_type_meta.dart';
 import 'venue_open_badge.dart';
@@ -162,6 +163,9 @@ class VenueCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      // «زحمة دلوقتي»: الحالة + الرقم، وبتختفي لو المكان
+                      // لسه مفيش عليه أي تسجيل.
+                      CrowdNowChip(venueId: venue.id),
                       if ((venue.description ?? '').trim().isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(

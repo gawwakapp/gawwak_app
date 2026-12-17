@@ -131,7 +131,7 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
                         borderRadius: BorderRadius.circular(26),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryDark.withOpacity(0.10),
+                            color: AppColors.primaryDark.withValues(alpha: 0.10),
                             blurRadius: 40,
                             offset: const Offset(0, 16),
                           ),

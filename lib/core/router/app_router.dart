@@ -14,7 +14,8 @@ import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import 'main_shell.dart';
 import 'package:gawwak_app/features/profile/presentation/screens/profile_screen.dart';
-
+import 'package:gawwak_app/features/hasadak/presentation/screens/hasadak_screen.dart';
+import 'package:gawwak_app/features/hasadak/presentation/screens/hasadak_story_screen.dart';
 class AppRoutes {
   AppRoutes._();
   static const signIn = '/sign-in';
@@ -28,6 +29,8 @@ class AppRoutes {
   static const allVenues = '/all-venues';
   static const addPlace = '/add-place';
   static const venueDetailsPath = '/venues/:id';
+  static const hasadak = '/hasadak';
+  static const hasadakStory = '/hasadak/story';
 
   /// رابط صفحة المكان الواحد.
   static String venueDetails(String id) => '/venues/$id';
@@ -104,6 +107,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => CheckEmailScreen(
           email: state.uri.queryParameters['email'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.hasadak,
+        builder: (context, state) => const HasadakScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.hasadakStory,
+        builder: (context, state) => const HasadakStoryScreen(),
       ),
       // الشاشات الرئيسية جوه إطار فيه الشريط اللي تحت (الرئيسية / الخريطة / حسابي).
       // أي صفحة برا الإطار ده (تفاصيل المكان، إضافة مكان، كل الأماكن)

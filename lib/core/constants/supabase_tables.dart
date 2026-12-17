@@ -8,6 +8,8 @@ class SupabaseTables {
   static const String reviews = 'reviews';
   static const String venueSuggestions = 'venue_suggestions';
   static const String users = 'users';
+  static const String studySessions = 'study_sessions';
+
 
   /// الـ View بتاع متوسطات التقييمات.
   /// لو الاسم في الداتابيز مختلف، غيّره هنا وبس.

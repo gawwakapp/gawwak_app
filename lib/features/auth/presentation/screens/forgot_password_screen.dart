@@ -40,14 +40,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         behavior: SnackBarBehavior.floating,
         backgroundColor: isError
             ? AppColors.dangerBg
-            : AppColors.primary.withOpacity(0.12),
+            : AppColors.primary.withValues(alpha: 0.12),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
             color: isError
                 ? AppColors.dangerLine
-                : AppColors.primary.withOpacity(0.35),
+                : AppColors.primary.withValues(alpha: 0.35),
           ),
         ),
         margin: const EdgeInsets.all(16),
@@ -187,7 +187,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           borderRadius: BorderRadius.circular(26),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primaryDark.withOpacity(0.10),
+                              color: AppColors.primaryDark.withValues(alpha: 0.10),
                               blurRadius: 40,
                               offset: const Offset(0, 16),
                             ),

@@ -5,6 +5,8 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../crowd/presentation/widgets/crowd_now_card.dart';
+import '../../../hasadak/presentation/widgets/checkin_card.dart';
 import '../../../reviews/presentation/providers/reviews_provider.dart';
 import '../../../reviews/presentation/widgets/venue_comments_section.dart';
 import '../../../reviews/presentation/widgets/review_sheet.dart';
@@ -166,6 +168,9 @@ class _DetailsBody extends ConsumerWidget {
                   ],
                 ),
               ],
+              // «زحمة دلوقتي»: الرقم والحالة من القعدات المسجلة.
+              const SizedBox(height: 18),
+              CrowdNowCard(venueId: venue.id),
               if ((venue.description ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: 18),
                 const _SectionTitle('عن المكان'),
@@ -180,6 +185,10 @@ class _DetailsBody extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: 22),
+              // كارت القعدة: قبل / شغالة / بعد. الزرارين اللي تحت
+              // زي ما هما بالظبط.
+              CheckinCard(venueId: venue.id),
+              const SizedBox(height: 12),
               CustomButton(
                 text: 'افتح على الخريطة',
                 isOutlined: true,

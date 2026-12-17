@@ -4,7 +4,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../providers/auth_provider.dart';
-import 'sign_up_screen.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/errors/auth_error_handler.dart';
 import 'package:go_router/go_router.dart';
@@ -147,7 +146,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           borderRadius: BorderRadius.circular(26),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primaryDark.withOpacity(0.10),
+                              color: AppColors.primaryDark.withValues(alpha: 0.10),
                               blurRadius: 40,
                               offset: const Offset(0, 16),
                             ),

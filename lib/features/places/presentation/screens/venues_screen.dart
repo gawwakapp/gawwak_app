@@ -15,6 +15,7 @@ import '../../domain/entities/venue.dart';
 import '../providers/venues_provider.dart';
 import '../utils/venue_type_meta.dart';
 import '../widgets/venue_card.dart';
+import '../../../hasadak/presentation/widgets/hasadak_home_card.dart';
 
 /// الهوم سكرين: ترحيب، بحث، فلتر النوع، وأعلى ٣ أماكن تقييمًا.
 class VenuesScreen extends ConsumerStatefulWidget {
@@ -214,6 +215,10 @@ class _VenuesScreenState extends ConsumerState<VenuesScreen> {
                     ],
                   ),
                 ),
+                if (!hasFilters) ...[
+                  const SizedBox(height: 18),
+                  const HasadakHomeCard(),
+                ],
                 const SizedBox(height: 20),
                 Row(
                   children: [
@@ -386,7 +391,7 @@ class _TypeChip extends StatelessWidget {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.28),
+                      color: AppColors.primary.withValues(alpha: 0.28),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),

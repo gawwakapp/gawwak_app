@@ -286,7 +286,7 @@ class _VenueMarker extends StatelessWidget {
             border: Border.all(color: Colors.white, width: selected ? 3.5 : 2.5),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.25),
+                color: Colors.black.withValues(alpha: 0.25),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               ),

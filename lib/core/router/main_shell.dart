@@ -78,7 +78,7 @@ class MainShell extends StatelessWidget {
                   border: Border.all(color: AppColors.borderSubtle, width: 1.2),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.12),
+                      color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 22,
                       offset: const Offset(0, 6),
                     ),
@@ -140,7 +140,7 @@ class _NavButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.primary.withOpacity(0.16)
+                ? AppColors.primary.withValues(alpha: 0.16)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(24),
           ),
