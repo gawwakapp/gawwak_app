@@ -17,11 +17,11 @@ abstract class HasadakRemoteDataSource {
     double? longitude,
   });
 
-  /// بيقفل القعدة (أو بيلغيها لو [endedAt] = started_at).
-  Future<void> setEndedAt({
-    required String sessionId,
-    required DateTime endedAt,
-  });
+  /// بيقفل القعدة.
+  Future<void> finishSession(String sessionId);
+
+  /// بيلغي القعدة (ended_at = started_at).
+  Future<void> cancelSession(String sessionId);
 }
 
 class HasadakRemoteDataSourceImpl implements HasadakRemoteDataSource {
@@ -33,6 +33,12 @@ class HasadakRemoteDataSourceImpl implements HasadakRemoteDataSource {
   /// عشان ما نعملش طلب تاني لكل قعدة.
   static const String _selectWithVenue =
       'id, venue_id, started_at, ended_at, venues(name, venue_type)';
+
+  /// دوال الكتابة في الداتابيز (sql/hasadak_study_sessions.sql).
+  /// الكتابة كلها من هنا: الجدول نفسه مالوش صلاحية insert/update للكلاينت.
+  static const String _startSessionFunction = 'gawwak_start_session';
+  static const String _finishSessionFunction = 'gawwak_finish_session';
+  static const String _cancelSessionFunction = 'gawwak_cancel_session';
 
   @override
   Future<List<Map<String, dynamic>>> fetchSessions({
@@ -68,35 +74,43 @@ class HasadakRemoteDataSourceImpl implements HasadakRemoteDataSource {
     double? latitude,
     double? longitude,
   }) async {
-    final userId = _currentUserId;
-    // موقع التسجيل بيتخزن مع الصف. السيرفر هو اللي بيقرر لو المكان قريب
-    // (150 متر)، والتطبيق مش بيعتمد على الرقم ده في أي حساب.
-    final rows = await supabaseClient
-        .from(SupabaseTables.studySessions)
-        .insert({
-          'user_id': userId,
-          'venue_id': venueId,
-          if (latitude != null && longitude != null) ...{
-            'checkin_lat': latitude,
-            'checkin_lon': longitude,
-          },
-        })
-        .select(_selectWithVenue);
+    // السيرفر هو اللي بيتحقق من المسافة: بياخد الموقع، بيقارنه بالمكان،
+    // وبيخزّن checkin_verified بس. الإحداثيات نفسها مش بتتخزن في أي جدول،
+    // ولا بترجع في أي رد.
+    final result = await supabaseClient.rpc(
+      _startSessionFunction,
+      params: {
+        'p_venue_id': venueId,
+        'p_lat': latitude,
+        'p_lon': longitude,
+      },
+    );
+
+    final rows = result is List ? result : const [];
     if (rows.isEmpty) {
       throw Exception('Session was not created');
     }
-    return rows.first;
+    final row = rows.first;
+    if (row is! Map) {
+      throw Exception('Session was not created');
+    }
+    return Map<String, dynamic>.from(row);
   }
 
   @override
-  Future<void> setEndedAt({
-    required String sessionId,
-    required DateTime endedAt,
-  }) async {
-    await supabaseClient
-        .from(SupabaseTables.studySessions)
-        .update({'ended_at': endedAt.toUtc().toIso8601String()})
-        .eq('id', sessionId);
+  Future<void> finishSession(String sessionId) async {
+    await supabaseClient.rpc(
+      _finishSessionFunction,
+      params: {'p_session_id': sessionId},
+    );
+  }
+
+  @override
+  Future<void> cancelSession(String sessionId) async {
+    await supabaseClient.rpc(
+      _cancelSessionFunction,
+      params: {'p_session_id': sessionId},
+    );
   }
 
   /// المستخدم الحالي من الـ session نفسها، زي ما بنعمل في التقييمات.

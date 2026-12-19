@@ -35,26 +35,27 @@ class HasadakRepositoryImpl implements HasadakRepository {
   }
 
   @override
-  Future<void> finishSession(String sessionId, DateTime endedAt) {
-    return remoteDataSource.setEndedAt(sessionId: sessionId, endedAt: endedAt);
+  Future<void> finishSession(String sessionId) {
+    return remoteDataSource.finishSession(sessionId);
   }
 
   @override
-  Future<void> cancelSession(String sessionId, DateTime startedAt) {
-    return remoteDataSource.setEndedAt(
-      sessionId: sessionId,
-      endedAt: startedAt,
-    );
+  Future<void> cancelSession(String sessionId) {
+    return remoteDataSource.cancelSession(sessionId);
   }
 
   StudySession _sessionFromMap(Map<String, dynamic> map) {
-    // المكان بييجي كـ map جوه الصف من الـ join.
+    // المكان بييجي بشكلين: map جوه الصف من الـ join (في القراءة)،
+    // أو أعمدة مسطحة من دالة بدء القعدة. بنقبل الاتنين.
     final venue = map['venues'];
     var venueName = '';
     var venueType = '';
     if (venue is Map) {
       venueName = ((venue['name'] as String?) ?? '').trim();
       venueType = (venue['venue_type'] as String?) ?? '';
+    } else {
+      venueName = ((map['venue_name'] as String?) ?? '').trim();
+      venueType = (map['venue_type'] as String?) ?? '';
     }
 
     return StudySession(

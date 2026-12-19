@@ -105,7 +105,7 @@ class HasadakCheckinNotifier extends StateNotifier<AsyncValue<void>> {
 
     state = const AsyncValue.loading();
     try {
-      await _repository.finishSession(session.id, endedAt);
+      await _repository.finishSession(session.id);
       state = const AsyncValue.data(null);
       _refresh();
       return CheckinOutcome.saved;
@@ -118,7 +118,7 @@ class HasadakCheckinNotifier extends StateNotifier<AsyncValue<void>> {
   Future<bool> cancel(StudySession session) async {
     state = const AsyncValue.loading();
     try {
-      await _repository.cancelSession(session.id, session.startedAt);
+      await _repository.cancelSession(session.id);
       state = const AsyncValue.data(null);
       _refresh();
       return true;

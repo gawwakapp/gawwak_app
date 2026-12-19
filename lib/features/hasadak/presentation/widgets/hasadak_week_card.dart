@@ -107,25 +107,13 @@ class _TotalLabel extends StatelessWidget {
       TextSpan(
         children: [
           if (hours > 0) ...[
-            TextSpan(
-              text: '$hours',
-              style: AppTypography.display,
-            ),
-            TextSpan(
-              text: ' ${HasadakStrings.hourUnit}',
-              style: unitStyle,
-            ),
+            TextSpan(text: '$hours', style: AppTypography.display),
+            TextSpan(text: ' ${HasadakStrings.hourUnit}', style: unitStyle),
           ],
           if (hours > 0 && rest > 0) const TextSpan(text: ' '),
           if (rest > 0) ...[
-            TextSpan(
-              text: '$rest',
-              style: AppTypography.display,
-            ),
-            TextSpan(
-              text: ' ${HasadakStrings.minuteUnit}',
-              style: unitStyle,
-            ),
+            TextSpan(text: '$rest', style: AppTypography.display),
+            TextSpan(text: ' ${HasadakStrings.minuteUnit}', style: unitStyle),
           ],
         ],
       ),
@@ -203,7 +191,7 @@ class _WeekBars extends StatelessWidget {
     final maxMinutes = week.maxDayMinutes;
 
     return SizedBox(
-      height: _maxBarHeight + 22,
+      height: _maxBarHeight + 32,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

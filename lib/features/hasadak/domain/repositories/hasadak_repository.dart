@@ -17,10 +17,10 @@ abstract class HasadakRepository {
     double? longitude,
   });
 
-  /// بتقفل القعدة في وقت معين.
-  Future<void> finishSession(String sessionId, DateTime endedAt);
+  /// بتقفل القعدة. الوقت بيتحدد على السيرفر، ومش بنبعته من التطبيق.
+  Future<void> finishSession(String sessionId);
 
   /// بتلغي القعدة: ended_at بيبقى نفس started_at، فمدة القعدة صفر
   /// ومش بتتحسب في أي رقم. مش بنمسح الصف عشان ما نحتاجش صلاحية delete.
-  Future<void> cancelSession(String sessionId, DateTime startedAt);
+  Future<void> cancelSession(String sessionId);
 }

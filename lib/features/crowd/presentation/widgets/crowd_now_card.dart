@@ -18,9 +18,13 @@ class CrowdNowCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final crowd = ref.watch(crowdNowProvider).value?[venueId];
     final ago = timeAgoLabel(crowd?.lastSignalAt);
+    if (crowd == null || crowd.signals <= 0) {
+      return const SizedBox.shrink();
+    }
 
     return Container(
       width: double.infinity,
+        margin: const EdgeInsets.only(top: 18),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,

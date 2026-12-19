@@ -169,7 +169,6 @@ class _DetailsBody extends ConsumerWidget {
                 ),
               ],
               // «زحمة دلوقتي»: الرقم والحالة من القعدات المسجلة.
-              const SizedBox(height: 18),
               CrowdNowCard(venueId: venue.id),
               if ((venue.description ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: 18),
@@ -605,11 +604,7 @@ class _ScoresErrorCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          CustomButton(
-            text: 'جرّب تاني',
-            isOutlined: true,
-            onPressed: onRetry,
-          ),
+          CustomButton(text: 'جرّب تاني', isOutlined: true, onPressed: onRetry),
         ],
       ),
     );
@@ -656,4 +651,3 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
-
